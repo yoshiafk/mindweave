@@ -7,6 +7,7 @@ import { logAudit } from "@/lib/audit";
 import { checkLoginRateLimit } from "@/lib/rate-limit";
 import { escapeHtml, getClientIp, hashToken } from "@/lib/security";
 import { getAppUrl } from "@/config/site";
+import { THEME_PALETTE } from "@/config/theme";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
@@ -69,22 +70,23 @@ export async function POST(req: Request) {
     const resetLink = `${appUrl}/reset-password?token=${token}`;
     const safeName = escapeHtml(user.name);
 
+    const p = THEME_PALETTE.light;
     if (resend) {
       await resend.emails.send({
         from: process.env.EMAIL_FROM || "noreply@mindweave.app",
         to: user.email,
         subject: "Reset your MindWeave password",
         html: `
-          <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #F8F6F1; color: #2A2A2A; border-radius: 12px;">
-            <h2 style="color: #4A5B7C; font-family: serif; font-size: 24px; margin-bottom: 20px;">MindWeave</h2>
+          <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: ${p.canvas}; color: ${p.ink}; border-radius: 12px;">
+            <h2 style="color: ${p.brand}; font-family: serif; font-size: 24px; margin-bottom: 20px;">MindWeave</h2>
             <p>Hello ${safeName},</p>
             <p>We received a request to reset your password. You can reset it by clicking the link below:</p>
             <p style="margin: 30px 0;">
-              <a href="${resetLink}" style="background-color: #4A5B7C; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Reset Password</a>
+              <a href="${resetLink}" style="background-color: ${p.brand}; color: ${p.brandForeground}; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Reset Password</a>
             </p>
             <p>If you did not request this, you can safely ignore this email. The link will expire in 1 hour.</p>
-            <hr style="border: 0; border-top: 1px solid #E8E6E1; margin: 30px 0;" />
-            <p style="font-size: 12px; color: #6B6B6B;">This is an automated email. Please do not reply.</p>
+            <hr style="border: 0; border-top: 1px solid ${p.border}; margin: 30px 0;" />
+            <p style="font-size: 12px; color: ${p.muted};">This is an automated email. Please do not reply.</p>
           </div>
         `,
       });

@@ -14,7 +14,7 @@ export function MoodDistribution({ distribution }: MoodDistributionProps) {
 
   return (
     <Card className="rounded-2xl border-border p-4 flex flex-col gap-3">
-      <h3 className="text-sm font-semibold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+      <h3 className="text-sm font-semibold font-serif text-brand">
         Mood Balance
       </h3>
 

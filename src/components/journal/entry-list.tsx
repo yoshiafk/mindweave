@@ -51,7 +51,7 @@ export function EntryList() {
   return (
     <div className="flex flex-col gap-4 w-full select-none">
       {/* Header controls */}
-      <div className="flex items-center justify-between pb-2 border-b border-[#EBE8E0]/40 dark:border-neutral-800/40">
+      <div className="flex items-center justify-between pb-2 border-b border-border/40 dark:border-neutral-800/40">
         <h2 className="text-sm font-semibold text-neutral-500 dark:text-neutral-400 font-sans tracking-wide">
           Recent entries
         </h2>
@@ -74,7 +74,7 @@ export function EntryList() {
             className={cn(
               "w-8 h-8 rounded-full transition-colors",
               showFilters || isFiltered
-                ? "bg-[#3E4F6E]/5 text-[#3E4F6E] dark:bg-[#8FA1C4]/10 dark:text-[#8FA1C4]"
+                ? "bg-brand-soft/60 text-brand dark:bg-brand-soft/80 dark:text-brand"
                 : "text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200"
             )}
             title="Filters"
@@ -86,7 +86,7 @@ export function EntryList() {
 
       {/* Expandable filters drawer */}
       {showFilters && (
-        <div className="bg-[#F2EFE9]/40 dark:bg-neutral-800/40 p-4 rounded-2xl border border-[#E4DFD5]/40 dark:border-neutral-700/20 backdrop-blur-sm flex flex-col gap-3 animate-fade-in">
+        <div className="bg-surface-sunken/50 dark:bg-neutral-800/40 p-4 rounded-2xl border border-border/40 dark:border-neutral-700/20 backdrop-blur-sm flex flex-col gap-3 animate-fade-in">
           {/* Mood filter row */}
           <div className="flex flex-col gap-1.5">
             <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider font-sans">
@@ -103,8 +103,8 @@ export function EntryList() {
                     className={cn(
                       "flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium border transition-all shrink-0",
                       active
-                        ? "bg-[#3E4F6E] border-[#3E4F6E] text-white dark:bg-[#8FA1C4] dark:border-[#8FA1C4] dark:text-neutral-900"
-                        : "bg-white/80 dark:bg-neutral-900/80 border-[#E4DFD5]/60 dark:border-neutral-700/40 text-neutral-600 dark:text-neutral-300"
+                        ? "bg-primary border-brand text-white dark:bg-brand dark:border-brand dark:text-neutral-900"
+                        : "bg-white/80 dark:bg-neutral-900/80 border-border/60 dark:border-neutral-700/40 text-neutral-600 dark:text-neutral-300"
                     )}
                   >
                     <MoodIllustration mood={mood} size="xs" selected={active} />
@@ -130,8 +130,8 @@ export function EntryList() {
                     className={cn(
                       "px-2.5 py-0.5 rounded-full text-[10px] font-normal border transition-all shrink-0 font-sans",
                       active
-                        ? "bg-[#3E4F6E] border-[#3E4F6E] text-white dark:bg-[#8FA1C4] dark:border-[#8FA1C4] dark:text-neutral-900"
-                        : "bg-white/80 dark:bg-neutral-900/80 border-[#E4DFD5]/60 dark:border-neutral-700/40 text-neutral-500 dark:text-neutral-400"
+                        ? "bg-primary border-brand text-white dark:bg-brand dark:border-brand dark:text-neutral-900"
+                        : "bg-white/80 dark:bg-neutral-900/80 border-border/60 dark:border-neutral-700/40 text-neutral-500 dark:text-neutral-400"
                     )}
                   >
                     #{tag}
@@ -145,7 +145,7 @@ export function EntryList() {
           {isFiltered && (
             <button
               onClick={clearFilters}
-              className="text-[10px] font-medium text-[#3E4F6E] dark:text-[#8FA1C4] hover:underline self-end font-sans"
+              className="text-[10px] font-medium text-brand hover:underline self-end font-sans"
             >
               Clear filters
             </button>
@@ -159,7 +159,7 @@ export function EntryList() {
           {[1, 2, 3].map((n) => (
             <div
               key={n}
-              className="h-28 bg-neutral-100 dark:bg-neutral-800/50 rounded-2xl animate-pulse border border-[#EBE8E0]/40 dark:border-neutral-800/40"
+              className="h-28 bg-neutral-100 dark:bg-neutral-800/50 rounded-2xl animate-pulse border border-border/40 dark:border-neutral-800/40"
             />
           ))}
         </div>
@@ -174,7 +174,7 @@ export function EntryList() {
           <Button
             onClick={() => refetch()}
             variant="link"
-            className="text-xs text-[#3E4F6E] dark:text-[#8FA1C4] mt-2 font-sans"
+            className="text-xs text-brand mt-2 font-sans"
           >
             Retry
           </Button>
@@ -184,7 +184,7 @@ export function EntryList() {
       {/* Empty State */}
       {!isLoading && !isError && entries.length === 0 && (
         <EmptyState
-          icon={<BookOpen className="w-8 h-8 text-[#3E4F6E] dark:text-[#8FA1C4] stroke-[1.5]" />}
+          icon={<BookOpen className="w-8 h-8 text-brand stroke-[1.5]" />}
           title={isFiltered ? "No matching entries" : "No entries yet"}
           description={
             isFiltered
@@ -213,7 +213,7 @@ export function EntryList() {
             size="sm"
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="h-8 rounded-xl font-sans text-xs px-3 border-[#EBE8E0] dark:border-neutral-800 text-neutral-600 dark:text-neutral-400"
+            className="h-8 rounded-xl font-sans text-xs px-3 border-border dark:border-neutral-800 text-neutral-600 dark:text-neutral-400"
           >
             <ChevronLeft className="w-4 h-4 mr-1" />
             Previous
@@ -228,7 +228,7 @@ export function EntryList() {
             size="sm"
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
             disabled={page === totalPages}
-            className="h-8 rounded-xl font-sans text-xs px-3 border-[#EBE8E0] dark:border-neutral-800 text-neutral-600 dark:text-neutral-400"
+            className="h-8 rounded-xl font-sans text-xs px-3 border-border dark:border-neutral-800 text-neutral-600 dark:text-neutral-400"
           >
             Next
             <ChevronRight className="w-4 h-4 ml-1" />

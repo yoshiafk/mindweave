@@ -9,6 +9,8 @@ export async function GET() {
 
   try {
     const now = new Date();
+    const oneDayAgo = new Date(now);
+    oneDayAgo.setUTCDate(oneDayAgo.getUTCDate() - 1);
     const sevenDaysAgo = new Date(now);
     sevenDaysAgo.setUTCDate(sevenDaysAgo.getUTCDate() - 7);
     const thirtyDaysAgo = new Date(now);
@@ -17,21 +19,29 @@ export async function GET() {
     const [
       totalUsers,
       activeUsers30d,
+      newUsers7d,
+      inactiveUsers,
       freeUsers,
       premiumUsers,
+      activeSubscriptions,
       totalEntries,
       entriesThisWeek,
       totalStories,
       totalReflections,
+      recentAuditCount24h,
     ] = await Promise.all([
       prisma.user.count(),
       prisma.user.count({ where: { lastLogin: { gte: thirtyDaysAgo } } }),
+      prisma.user.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
+      prisma.user.count({ where: { isActive: false } }),
       prisma.user.count({ where: { subscriptionTier: "free" } }),
       prisma.user.count({ where: { subscriptionTier: { in: ["premium", "master"] } } }),
+      prisma.subscription.count({ where: { status: "active" } }),
       prisma.journalEntry.count(),
       prisma.journalEntry.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
       prisma.weeklyStory.count(),
       prisma.aiReflection.count(),
+      prisma.auditLog.count({ where: { createdAt: { gte: oneDayAgo } } }),
     ]);
 
     return NextResponse.json({
@@ -39,12 +49,16 @@ export async function GET() {
       data: {
         totalUsers,
         activeUsers30d,
+        newUsers7d,
+        inactiveUsers,
         freeUsers,
         premiumUsers,
+        activeSubscriptions,
         totalEntries,
         entriesThisWeek,
         totalStories,
         totalReflections,
+        recentAuditCount24h,
       },
     });
   } catch (error) {

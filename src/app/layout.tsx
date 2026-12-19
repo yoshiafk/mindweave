@@ -9,6 +9,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { QueryProvider } from "@/components/query-provider";
 import { PwaRegister } from "@/components/pwa-register";
 import { siteConfig } from "@/config/site";
+import { THEME_PALETTE } from "@/config/theme";
 import "./globals.css";
 
 
@@ -73,8 +74,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F8F6F1" },
-    { media: "(prefers-color-scheme: dark)", color: "#1A1A1A" },
+    { media: "(prefers-color-scheme: light)", color: THEME_PALETTE.light.canvas },
+    { media: "(prefers-color-scheme: dark)", color: THEME_PALETTE.dark.canvas },
   ],
 };
 

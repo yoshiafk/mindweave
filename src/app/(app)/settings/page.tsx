@@ -72,7 +72,7 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-6 p-5 sm:p-6 md:p-8 lg:p-10 pb-24 max-w-3xl w-full mx-auto">
       <div className="flex flex-col gap-1">
-        <h2 className="text-2xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+        <h2 className="text-2xl font-bold font-serif text-brand">
           Settings
         </h2>
         <p className="text-xs text-muted-foreground">
@@ -92,7 +92,7 @@ export default function SettingsPage() {
             className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-muted/40 transition-colors"
           >
             <span className="flex items-center gap-3 text-sm">
-              <Download className="w-4 h-4 text-[#4A5B7C] dark:text-[#8FA1C4]" />
+              <Download className="w-4 h-4 text-brand" />
               Download Your Journal
             </span>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
@@ -141,7 +141,7 @@ export default function SettingsPage() {
             className="flex items-center justify-between px-4 py-3.5 hover:bg-muted/40 transition-colors"
           >
             <span className="flex items-center gap-3 text-sm">
-              <User className="w-4 h-4 text-[#4A5B7C] dark:text-[#8FA1C4]" />
+              <User className="w-4 h-4 text-brand" />
               Profile & Security
             </span>
             <ChevronRight className="w-4 h-4 text-muted-foreground" />
@@ -152,7 +152,7 @@ export default function SettingsPage() {
             className="flex items-center justify-between px-4 py-3.5 hover:bg-muted/40 transition-colors"
           >
             <span className="flex items-center gap-3 text-sm">
-              <CreditCard className="w-4 h-4 text-[#4A5B7C] dark:text-[#8FA1C4]" />
+              <CreditCard className="w-4 h-4 text-brand" />
               Membership
             </span>
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground capitalize">
@@ -167,7 +167,7 @@ export default function SettingsPage() {
               className="flex items-center justify-between px-4 py-3.5 hover:bg-muted/40 transition-colors"
             >
               <span className="flex items-center gap-3 text-sm">
-                <Shield className="w-4 h-4 text-[#4A5B7C] dark:text-[#8FA1C4]" />
+                <Shield className="w-4 h-4 text-brand" />
                 Admin Dashboard
               </span>
               <ChevronRight className="w-4 h-4 text-muted-foreground" />

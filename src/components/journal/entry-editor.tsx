@@ -246,7 +246,7 @@ export function EntryEditor({
 
   if (!mounted) {
     return (
-      <div className="h-64 bg-white/40 dark:bg-neutral-800/40 border border-[#E4DFD5]/40 dark:border-neutral-700/20 rounded-2xl animate-pulse flex items-center justify-center">
+      <div className="h-64 bg-white/40 dark:bg-neutral-800/40 border border-border/40 dark:border-neutral-700/20 rounded-2xl animate-pulse flex items-center justify-center">
         <Loader2 className="w-6 h-6 text-neutral-300 animate-spin" />
       </div>
     );
@@ -259,12 +259,12 @@ export function EntryEditor({
       className={cn(
         "flex flex-col flex-1 transition-all duration-500 relative",
         isFullScreen
-          ? "fixed inset-0 z-50 bg-[#FBF9F4] dark:bg-[#181818] p-6 flex flex-col md:p-8"
+          ? "fixed inset-0 z-50 bg-background p-6 flex flex-col md:p-8"
           : "w-full"
       )}
     >
       {/* Editor Header Bar */}
-      <div className="flex items-center justify-between pb-3 mb-3 border-b border-[#EBE8E0]/60 dark:border-neutral-800/60 z-10">
+      <div className="flex items-center justify-between pb-3 mb-3 border-b border-border/60 dark:border-neutral-800/60 z-10">
         <div className="flex items-center gap-2">
           {!isFullScreen && (
             <button
@@ -276,7 +276,7 @@ export function EntryEditor({
               <ArrowLeft aria-hidden="true" className="w-4 h-4" />
             </button>
           )}
-          <span className="text-[11px] font-sans font-medium text-muted-foreground bg-[#F2EFE9]/60 dark:bg-neutral-800/60 px-2.5 py-0.5 rounded-md">
+          <span className="text-[11px] font-sans font-medium text-muted-foreground bg-surface-sunken px-2.5 py-0.5 rounded-md">
             {getStatusText()}
           </span>
         </div>
@@ -297,7 +297,7 @@ export function EntryEditor({
           <Button
             onClick={handleDoneClick}
             disabled={isTextEmpty}
-            className="bg-[#3E4F6E] hover:bg-[#2C3B57] dark:bg-[#8FA1C4] dark:hover:bg-[#7287AD] text-white dark:text-neutral-900 rounded-full font-sans text-xs px-4 h-8 gap-1 shadow-sm transition-all duration-300"
+            className="bg-primary hover:bg-brand-hover dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-neutral-900 rounded-full font-sans text-xs px-4 h-8 gap-1 shadow-sm transition-all duration-300"
           >
             <Check className="w-3.5 h-3.5" />
             Done
@@ -326,13 +326,13 @@ export function EntryEditor({
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={{ type: "spring", stiffness: 300, damping: 28 }}
-              className="w-full max-w-md bg-[#FBF9F4] dark:bg-[#1A1A1A] p-6 rounded-t-[32px] border-t border-[#EBE8E0] dark:border-neutral-800 shadow-[0_-15px_40px_rgba(0,0,0,0.15)] flex flex-col items-center gap-6"
+              className="w-full max-w-md bg-background p-6 rounded-t-[32px] border-t border-border shadow-[0_-15px_40px_rgba(0,0,0,0.15)] flex flex-col items-center gap-6"
             >
               {/* Subtle top indicator bar */}
               <div className="w-12 h-1 bg-neutral-200 dark:bg-neutral-800 rounded-full mb-1" />
 
               <div className="text-center flex flex-col gap-1.5">
-                <h3 className="text-lg font-bold font-serif text-[#3E4F6E] dark:text-[#8FA1C4]">
+                <h3 className="text-lg font-bold font-serif text-brand">
                   Before you close
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-[280px] leading-relaxed font-sans">
@@ -352,14 +352,14 @@ export function EntryEditor({
                   variant="outline"
                   onClick={() => setShowMoodCheckIn(false)}
                   disabled={isSubmitting}
-                  className="flex-1 rounded-full font-sans text-xs h-10 border-[#EBE8E0] dark:border-neutral-800 text-neutral-600 dark:text-neutral-400"
+                  className="flex-1 rounded-full font-sans text-xs h-10 border-border dark:border-neutral-800 text-neutral-600 dark:text-neutral-400"
                 >
                   Cancel
                 </Button>
                 <Button
                   onClick={handleFinalSubmit}
                   disabled={isSubmitting || !moodAfter}
-                  className="flex-1 bg-[#3E4F6E] hover:bg-[#2C3B57] dark:bg-[#8FA1C4] dark:hover:bg-[#7287AD] text-white dark:text-neutral-900 rounded-full font-sans text-xs h-10 gap-1.5 shadow-sm"
+                  className="flex-1 bg-primary hover:bg-brand-hover dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-neutral-900 rounded-full font-sans text-xs h-10 gap-1.5 shadow-sm"
                 >
                   {isSubmitting ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />

@@ -59,7 +59,7 @@ export default function OnboardingPage() {
         {step > 0 && (
           <div className="w-full h-1 bg-muted rounded-full mb-6 overflow-hidden">
             <motion.div
-              className="h-full bg-[#4A5B7C] dark:bg-[#8FA1C4] rounded-full"
+              className="h-full bg-primary dark:bg-brand rounded-full"
               initial={false}
               animate={{ width: `${(step / 3) * 100}%` }}
               transition={{ duration: prefersReducedMotion ? 0 : 0.3, ease: "easeInOut" }}

@@ -23,15 +23,15 @@ export function StreakCard({ current, longest, recentDays }: StreakCardProps) {
       : "Whenever you're ready, today is a gentle place to begin.";
 
   return (
-    <Card className="rounded-2xl border-border bg-gradient-to-br from-[#4A5B7C]/[0.06] to-[#B8A9C9]/[0.12] p-5 flex flex-col gap-4">
+    <Card className="rounded-2xl border-border bg-gradient-to-br from-brand-soft/70 to-warm-soft/50 p-5 flex flex-col gap-4">
       <div className="flex flex-row items-start justify-between gap-4">
         <div className="flex flex-col gap-1 min-w-0">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-            <Flame aria-hidden="true" className="w-3.5 h-3.5 text-[#94602B] dark:text-[#E2B887]" />
+            <Flame aria-hidden="true" className="w-3.5 h-3.5 text-warning" />
             Writing Rhythm
           </span>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4] tabular-nums">
+            <span className="text-3xl font-bold font-serif text-brand tabular-nums">
               {current}
             </span>
             <span className="text-sm text-muted-foreground">
@@ -66,16 +66,16 @@ export function StreakCard({ current, longest, recentDays }: StreakCardProps) {
                 className={cn(
                   "w-3 h-3 rounded-full transition-colors",
                   day.hasEntry
-                    ? "bg-[#4A5B7C] dark:bg-[#8FA1C4]"
+                    ? "bg-primary dark:bg-brand"
                     : "bg-muted/70 border border-border",
-                  day.isToday && "ring-2 ring-[#4A5B7C]/35 dark:ring-[#8FA1C4]/45 ring-offset-2 ring-offset-transparent"
+                  day.isToday && "ring-2 ring-brand/35 dark:ring-brand/45 ring-offset-2 ring-offset-transparent"
                 )}
               />
               <span
                 className={cn(
                   "text-[10px] leading-none",
                   day.isToday
-                    ? "font-semibold text-[#3E4F6E] dark:text-[#8FA1C4]"
+                    ? "font-semibold text-brand"
                     : "text-muted-foreground"
                 )}
               >

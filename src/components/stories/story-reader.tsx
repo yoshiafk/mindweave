@@ -112,7 +112,7 @@ export function StoryReader({ story }: StoryReaderProps) {
               className={cn(
                 "w-4 h-4 transition-colors",
                 story.isFavorited
-                  ? "fill-[#9E4747] text-[#9E4747]"
+                  ? "fill-destructive text-destructive"
                   : "text-muted-foreground"
               )}
             />
@@ -124,7 +124,7 @@ export function StoryReader({ story }: StoryReaderProps) {
         <span className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground font-medium">
           {start} – {end}
         </span>
-        <h1 className="text-2xl sm:text-3xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4] leading-tight">
+        <h1 className="text-2xl sm:text-3xl font-bold font-serif text-brand leading-tight">
           {story.storyTitle || "Your Weekly Story"}
         </h1>
         <div className="flex items-center justify-center gap-2 pt-1">
@@ -145,7 +145,7 @@ export function StoryReader({ story }: StoryReaderProps) {
         />
       </Card>
 
-      <div className="rounded-3xl bg-gradient-to-b from-[#4A5B7C]/[0.03] to-[#B8A9C9]/[0.06] border border-border/60 px-6 sm:px-10 py-8 flex flex-col gap-5">
+      <div className="rounded-3xl bg-gradient-to-b from-brand-soft/40 to-warm-soft/40 border border-border/60 px-6 sm:px-10 py-8 flex flex-col gap-5">
         {paragraphs.map((para, idx) => (
           <p key={idx} className="story-text text-foreground/90">
             {para}
@@ -162,7 +162,7 @@ export function StoryReader({ story }: StoryReaderProps) {
           {story.highlightedQuotes.map((quote, idx) => (
             <blockquote
               key={idx}
-              className="border-l-2 border-[#B8A9C9] pl-4 py-1 font-serif italic text-base text-foreground/85"
+              className="border-l-2 border-warm pl-4 py-1 font-serif italic text-base text-foreground/85"
             >
               &ldquo;{quote}&rdquo;
             </blockquote>
@@ -171,8 +171,8 @@ export function StoryReader({ story }: StoryReaderProps) {
       )}
 
       {story.strengthRecognition && (
-        <Card className="rounded-2xl border-[#436654]/30 bg-[#436654]/[0.07] dark:border-[#A3C2B1]/25 dark:bg-[#A3C2B1]/[0.08] p-5 flex flex-col gap-1.5">
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#436654] dark:text-[#A3C2B1]">
+        <Card className="rounded-2xl border-success/30 bg-success/8 p-5 flex flex-col gap-1.5">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-success">
             <Sparkles aria-hidden="true" className="w-3.5 h-3.5" />
             Quiet Strength
           </span>
@@ -213,7 +213,7 @@ export function StoryReader({ story }: StoryReaderProps) {
           <Button
             onClick={handleRegenerate}
             disabled={generateStory.isPending}
-            className="w-full rounded-xl bg-[#4A5B7C] hover:bg-[#3A4A68] text-white h-10 gap-2 mt-2"
+            className="w-full rounded-xl bg-primary hover:bg-brand-hover text-primary-foreground h-10 gap-2 mt-2"
           >
             {generateStory.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
             Reweave Story

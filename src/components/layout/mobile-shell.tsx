@@ -6,7 +6,7 @@ interface MobileShellProps {
 
 export function MobileShell({ children }: MobileShellProps) {
   return (
-    <div className="min-h-dvh w-full flex flex-col md:flex-row bg-[#FBF9F4] dark:bg-[#181818] font-sans">
+    <div className="min-h-dvh w-full flex flex-col md:flex-row bg-background font-sans">
       {children}
     </div>
   );

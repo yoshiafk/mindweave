@@ -4,7 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* MindWeave design system tokens (warm wabi-sabi light, warm black dark) */
+/* MindWeave design system tokens (Linen & Botanical Sage light, Night Moss dark) */
 
 @theme inline {
   --color-background: var(--background);
@@ -13,6 +13,23 @@
   --font-serif: var(--font-serif);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
+
+  /* Surface hierarchy tokens */
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-card: var(--surface-card);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-elevated: var(--surface-elevated);
+
+  /* Brand & accent semantic tokens */
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-border: var(--brand-border);
+  --color-warm: var(--warm);
+  --color-warm-foreground: var(--warm-foreground);
+  --color-warm-soft: var(--warm-soft);
+  --color-ink: var(--ink);
 
   /* Sidebar tokens (shadcn) */
   --color-sidebar-ring: var(--sidebar-ring);
@@ -24,7 +41,7 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
 
-  /* Chart tokens using MindWeave mood palette */
+  /* Chart tokens */
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -58,10 +75,10 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  /* MindWeave brand color utilities */
-  --color-twilight: var(--twilight);
-  --color-lavender: var(--lavender);
-  --color-cream: var(--cream);
+  /* Legacy aliases pointing to semantic tokens */
+  --color-twilight: var(--brand);
+  --color-lavender: var(--warm);
+  --color-cream: var(--background);
   --color-success: var(--success);
   --color-warning: var(--warning);
 
@@ -73,102 +90,144 @@
   --color-mood-great: var(--mood-great);
 }
 
-/* Light mode: warm cream */
+/* Light mode: Linen & Botanical Sage */
 :root {
-  /* Brand */
-  --twilight: oklch(0.459 0.043 256.5);   /* #4A5B7C — Twilight Blue */
-  --lavender: oklch(0.744 0.04 295);      /* #B8A9C9 — Soft Lavender */
-  --cream: oklch(0.971 0.006 90);         /* #F8F6F1 — Warm Cream */
+  /* Surfaces */
+  --surface-canvas: #F7F4EE;
+  --surface-card: #FFFDF9;
+  --surface-sunken: #EFEAE0;
+  --surface-elevated: #FFFFFF;
 
-  /* Mood indicator colors */
-  --mood-heavy: oklch(0.305 0.035 244);   /* #2D3E50 — Deep Blue */
-  --mood-sad: oklch(0.639 0.018 250);     /* #8B95A5 — Misty Gray */
-  --mood-okay: oklch(0.742 0.04 15);      /* #D4A5A5 — Soft Rose */
-  --mood-good: oklch(0.865 0.04 82);      /* #E8D4A0 — Pale Gold */
-  --mood-great: oklch(0.594 0.05 155);    /* #6B8E7B — Forest Green */
+  /* Brand & Accents */
+  --brand: #2E5244;
+  --brand-foreground: #FFFFFF;
+  --brand-hover: #244337;
+  --brand-soft: #E4EDE8;
+  --brand-border: rgb(46 82 68 / 20%);
+  --warm: #A64E2E;
+  --warm-foreground: #FFFFFF;
+  --warm-soft: #F5E6DF;
+  --ink: #232622;
+
+  /* Legacy CSS var aliases */
+  --twilight: var(--brand);
+  --lavender: var(--warm);
+  --cream: var(--surface-canvas);
+
+  /* Mood indicator colors (harmonized botanical palette) */
+  --mood-heavy: #35474D;
+  --mood-sad: #79878A;
+  --mood-okay: #C99686;
+  --mood-good: #D8BE82;
+  --mood-great: #4E7D63;
 
   /* Functional */
-  --success: oklch(0.594 0.05 145);       /* #7BA37B — Soft Green */
-  --warning: oklch(0.735 0.07 55);        /* #D4A574 — Warm Amber */
+  --success: #2F6E4E;
+  --warning: #A36A24;
 
-  /* shadcn/ui overrides */
-  --background: oklch(0.971 0.006 90);    /* warm cream #F8F6F1 */
-  --foreground: oklch(0.21 0.006 285);    /* warm black #2A2A2A */
-  --card: oklch(1 0 0);                   /* white */
-  --card-foreground: oklch(0.21 0.006 285);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.21 0.006 285);
-  --primary: oklch(0.459 0.043 256.5);    /* twilight blue */
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.93 0.02 295);      /* light lavender */
-  --secondary-foreground: oklch(0.35 0.04 295);
-  --muted: oklch(0.945 0.008 90);         /* muted cream */
-  --muted-foreground: oklch(0.48 0.005 285); /* #6B6B6B */
-  --accent: oklch(0.93 0.02 295);         /* light lavender */
-  --accent-foreground: oklch(0.35 0.04 295);
-  --destructive: oklch(0.49 0.115 20);      /* #9E4747 muted crimson, 6.09:1 with white */
-  --border: oklch(0.925 0.005 90);        /* #E8E6E1 barely there */
-  --input: oklch(0.925 0.005 90);
-  --ring: oklch(0.459 0.043 256.5);       /* twilight blue */
-  --radius: 0.75rem;                      /* 12px base */
+  /* shadcn/ui core mapping */
+  --background: var(--surface-canvas);
+  --foreground: #232622;
+  --card: var(--surface-card);
+  --card-foreground: #232622;
+  --popover: var(--surface-elevated);
+  --popover-foreground: #232622;
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --secondary: var(--brand-soft);
+  --secondary-foreground: #234035;
+  --muted: #EFEAE0;
+  --muted-foreground: #565C54;
+  --accent: var(--brand-soft);
+  --accent-foreground: #234035;
+  --destructive: #A13B3B;
+  --border: #E2DDD2;
+  --input: #DED8CC;
+  --ring: var(--brand);
+  --radius: 0.75rem;
 
-  /* Charts use mood colors */
-  --chart-1: oklch(0.459 0.043 256.5);    /* twilight blue */
-  --chart-2: oklch(0.744 0.04 295);       /* lavender */
-  --chart-3: oklch(0.594 0.05 155);       /* forest green */
-  --chart-4: oklch(0.865 0.04 82);        /* pale gold */
-  --chart-5: oklch(0.742 0.04 15);        /* soft rose */
+  /* Charts */
+  --chart-1: #2E5244;
+  --chart-2: #A64E2E;
+  --chart-3: #4E7D63;
+  --chart-4: #D8BE82;
+  --chart-5: #C99686;
 
   /* Sidebar */
-  --sidebar: oklch(0.971 0.006 90);
-  --sidebar-foreground: oklch(0.21 0.006 285);
-  --sidebar-primary: oklch(0.459 0.043 256.5);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.93 0.02 295);
-  --sidebar-accent-foreground: oklch(0.35 0.04 295);
-  --sidebar-border: oklch(0.925 0.005 90);
-  --sidebar-ring: oklch(0.459 0.043 256.5);
+  --sidebar: var(--surface-sunken);
+  --sidebar-foreground: #232622;
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--brand-foreground);
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: #234035;
+  --sidebar-border: #E2DDD2;
+  --sidebar-ring: var(--brand);
 }
 
-/* Dark mode: warm black */
+/* Dark mode: Night Moss */
 .dark {
-  --twilight: oklch(0.55 0.04 256.5);     /* lighter twilight for dark */
-  --lavender: oklch(0.65 0.04 295);       /* adjusted lavender */
-  --cream: oklch(0.971 0.006 90);         /* cream used as text */
+  /* Surfaces */
+  --surface-canvas: #141816;
+  --surface-card: #1C221F;
+  --surface-sunken: #101311;
+  --surface-elevated: #222925;
 
-  --background: oklch(0.17 0.005 285);    /* #1A1A1A warm black */
-  --foreground: oklch(0.971 0.006 90);    /* cream white */
-  --card: oklch(0.22 0.005 285);          /* #2A2A2A */
-  --card-foreground: oklch(0.971 0.006 90);
-  --popover: oklch(0.22 0.005 285);
-  --popover-foreground: oklch(0.971 0.006 90);
-  --primary: oklch(0.55 0.04 256.5);      /* lighter twilight */
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.28 0.02 295);
-  --secondary-foreground: oklch(0.85 0.03 295);
-  --muted: oklch(0.25 0.005 285);
-  --muted-foreground: oklch(0.72 0.005 285); /* #B8B8B8 */
-  --accent: oklch(0.28 0.005 285);
-  --accent-foreground: oklch(0.971 0.006 90);
-  --destructive: oklch(0.55 0.12 15);
-  --border: oklch(1 0 0 / 8%);
-  --input: oklch(1 0 0 / 10%);
-  --ring: oklch(0.55 0.04 256.5);
+  /* Brand & Accents */
+  --brand: #88B9A3;
+  --brand-foreground: #101815;
+  --brand-hover: #99C6B2;
+  --brand-soft: #1F2E28;
+  --brand-border: rgb(136 185 163 / 24%);
+  --warm: #E09172;
+  --warm-foreground: #1A110D;
+  --warm-soft: #32221B;
+  --ink: #EAE6DD;
 
-  --chart-1: oklch(0.55 0.04 256.5);
-  --chart-2: oklch(0.65 0.04 295);
-  --chart-3: oklch(0.594 0.05 155);
-  --chart-4: oklch(0.865 0.04 82);
-  --chart-5: oklch(0.742 0.04 15);
+  /* Legacy CSS var aliases */
+  --twilight: var(--brand);
+  --lavender: var(--warm);
+  --cream: #F2EFE8;
 
-  --sidebar: oklch(0.22 0.005 285);
-  --sidebar-foreground: oklch(0.971 0.006 90);
-  --sidebar-primary: oklch(0.55 0.04 256.5);
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.28 0.005 285);
-  --sidebar-accent-foreground: oklch(0.971 0.006 90);
-  --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.55 0.04 256.5);
+  /* Functional */
+  --success: #6EB48C;
+  --warning: #DCA05A;
+
+  /* shadcn/ui core mapping */
+  --background: var(--surface-canvas);
+  --foreground: #F2EFE8;
+  --card: var(--surface-card);
+  --card-foreground: #F2EFE8;
+  --popover: var(--surface-elevated);
+  --popover-foreground: #F2EFE8;
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --secondary: var(--brand-soft);
+  --secondary-foreground: #CFE3DA;
+  --muted: #222925;
+  --muted-foreground: #A2ACA4;
+  --accent: #242E29;
+  --accent-foreground: #F2EFE8;
+  --destructive: #B84747;
+  --border: rgb(242 239 232 / 10%);
+  --input: rgb(242 239 232 / 12%);
+  --ring: var(--brand);
+
+  /* Charts */
+  --chart-1: #88B9A3;
+  --chart-2: #E09172;
+  --chart-3: #6EB48C;
+  --chart-4: #D8BE82;
+  --chart-5: #C99686;
+
+  /* Sidebar */
+  --sidebar: var(--surface-sunken);
+  --sidebar-foreground: #F2EFE8;
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--brand-foreground);
+  --sidebar-accent: var(--brand-soft);
+  --sidebar-accent-foreground: #CFE3DA;
+  --sidebar-border: rgb(242 239 232 / 10%);
+  --sidebar-ring: var(--brand);
 }
 
 /* Base styles and typography */
@@ -229,8 +288,8 @@
     position: absolute;
     top: -48px;
     left: 12px;
-    background: #4A5B7C;
-    color: #FFFFFF;
+    background: var(--brand);
+    color: var(--brand-foreground);
     padding: 10px 16px;
     border-radius: 8px;
     font-size: 0.875rem;
@@ -252,26 +311,26 @@
     font-size: 17.5px;
   }
 
-  /* Journal entry typography — generous line height for breathing room */
+  /* Journal entry typography */
   .journal-text {
     font-family: var(--font-sans);
-    font-size: 1.0625rem; /* 17px */
+    font-size: 1.0625rem;
     line-height: 1.6;
     letter-spacing: 0;
   }
 
-  /* Story typography — serif, literary feel */
+  /* Story typography */
   .story-text {
     font-family: var(--font-serif);
-    font-size: 1.1875rem; /* 19px */
+    font-size: 1.1875rem;
     line-height: 1.7;
     letter-spacing: -0.01em;
   }
 
-  /* Display typography — semi-bold, slightly tight */
+  /* Display typography */
   .display-text {
     font-family: var(--font-sans);
-    font-size: 1.75rem; /* 28px */
+    font-size: 1.75rem;
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.5px;
@@ -280,22 +339,16 @@
 
 /* Custom animations */
 @layer utilities {
-  /* Gentle fade in */
   .animate-fade-in {
     animation: fadeIn 300ms ease-out;
   }
 
-  /* Slide up from bottom (for modals, sheets) */
   .animate-slide-up {
     animation: slideUp 350ms ease-in-out;
   }
 
-  /* Soft pulse (for story cards, notifications) */
   .animate-pulse-soft {
     animation: pulseSoft 2s ease-in-out infinite;
-  }
-  .touch-press:active {
-    transform: none !important;
   }
 
   /* Tactile touch press feedback */
@@ -309,11 +362,11 @@
 
   /* Mood selection glow */
   .mood-glow {
-    box-shadow: 0 0 12px 2px oklch(0.459 0.043 256.5 / 30%);
+    box-shadow: 0 0 12px 2px rgb(46 82 68 / 28%);
   }
 
   .dark .mood-glow {
-    box-shadow: 0 0 12px 2px oklch(0.55 0.04 256.5 / 30%);
+    box-shadow: 0 0 12px 2px rgb(136 185 163 / 26%);
   }
 }
 
@@ -340,5 +393,8 @@
   .animate-slide-up,
   .animate-pulse-soft {
     animation: none !important;
+  }
+  .touch-press:active {
+    transform: none !important;
   }
 }

@@ -72,7 +72,7 @@ export function TimelineView() {
           >
             <ChevronLeft className="w-4 h-4" />
           </Button>
-          <h3 className="text-sm font-semibold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+          <h3 className="text-sm font-semibold font-serif text-brand">
             {format(month, "MMMM yyyy")}
           </h3>
           <Button
@@ -135,8 +135,8 @@ export function TimelineView() {
       </Card>
 
       {lookingBack && (
-        <Card className="rounded-2xl border-[#B8A9C9]/40 bg-[#B8A9C9]/[0.08] p-4 flex flex-col gap-1.5">
-          <span className="text-[10px] font-semibold uppercase tracking-wider text-[#4A5B7C] dark:text-[#8FA1C4]">
+        <Card className="rounded-2xl border-warm/30 bg-warm-soft/60 p-4 flex flex-col gap-1.5">
+          <span className="text-[10px] font-semibold uppercase tracking-wider text-brand">
             On This Day Last Month
           </span>
           <p className="text-xs text-muted-foreground line-clamp-2">
@@ -144,7 +144,7 @@ export function TimelineView() {
           </p>
           <Link
             href={`/journal/${lookingBack.id}`}
-            className="inline-flex items-center gap-1 text-xs font-medium text-[#4A5B7C] dark:text-[#8FA1C4] pt-1"
+            className="inline-flex items-center gap-1 text-xs font-medium text-brand pt-1"
           >
             Read entry <ArrowRight className="w-3 h-3" />
           </Link>
@@ -176,7 +176,7 @@ export function TimelineView() {
               <Button
                 nativeButton={false}
                 render={<Link href={`/journal/${selectedEntry.id}`} />}
-                className="rounded-xl bg-[#4A5B7C] hover:bg-[#3A4A68] text-white h-10 mt-1"
+                className="rounded-xl bg-primary hover:bg-brand-hover text-primary-foreground h-10 mt-1"
               >
                 Open Full Entry
               </Button>

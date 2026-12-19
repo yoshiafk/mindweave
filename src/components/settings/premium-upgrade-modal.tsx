@@ -49,7 +49,7 @@ export function PremiumUpgradeModal({ open, onOpenChange }: PremiumUpgradeModalP
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-3xl sm:max-w-sm p-6 gap-5">
         <DialogHeader className="text-center items-center">
-          <DialogTitle className="font-serif text-xl text-[#4A5B7C] dark:text-[#8FA1C4]">
+          <DialogTitle className="font-serif text-xl text-brand">
             MindWeave Premium
           </DialogTitle>
           <DialogDescription className="text-xs">
@@ -60,7 +60,7 @@ export function PremiumUpgradeModal({ open, onOpenChange }: PremiumUpgradeModalP
         <ul className="flex flex-col gap-2">
           {BENEFITS.map((b) => (
             <li key={b} className="flex items-start gap-2.5 text-xs text-foreground/90">
-              <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#436654] dark:text-[#A3C2B1] shrink-0 mt-0.5" />
+              <Check aria-hidden="true" className="w-3.5 h-3.5 text-success shrink-0 mt-0.5" />
               <span>{b}</span>
             </li>
           ))}
@@ -73,7 +73,7 @@ export function PremiumUpgradeModal({ open, onOpenChange }: PremiumUpgradeModalP
             className={cn(
               "w-full text-left p-3.5 rounded-2xl border transition-all flex items-center justify-between",
               selected === "annual"
-                ? "bg-[#4A5B7C]/8 border-[#4A5B7C] dark:bg-[#8FA1C4]/10 dark:border-[#8FA1C4]"
+                ? "bg-brand-soft/80 border-brand dark:bg-brand-soft/80 dark:border-brand"
                 : "border-border"
             )}
           >
@@ -95,7 +95,7 @@ export function PremiumUpgradeModal({ open, onOpenChange }: PremiumUpgradeModalP
             className={cn(
               "w-full text-left p-3.5 rounded-2xl border transition-all flex items-center justify-between",
               selected === "monthly"
-                ? "bg-[#4A5B7C]/8 border-[#4A5B7C] dark:bg-[#8FA1C4]/10 dark:border-[#8FA1C4]"
+                ? "bg-brand-soft/80 border-brand dark:bg-brand-soft/80 dark:border-brand"
                 : "border-border"
             )}
           >
@@ -111,7 +111,7 @@ export function PremiumUpgradeModal({ open, onOpenChange }: PremiumUpgradeModalP
           <Button
             onClick={handleCheckout}
             disabled={checkout.isPending}
-            className="w-full h-11 rounded-xl bg-[#4A5B7C] hover:bg-[#3A4A68] text-white font-medium gap-2"
+            className="w-full h-11 rounded-xl bg-primary hover:bg-brand-hover text-primary-foreground font-medium gap-2"
           >
             {checkout.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
             Start 7-Day Free Trial

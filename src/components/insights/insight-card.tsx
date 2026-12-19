@@ -16,10 +16,10 @@ const INSIGHT_META: Record<
   string,
   { label: string; icon: React.ComponentType<{ className?: string }>; color: string }
 > = {
-  trigger: { label: "Trigger", icon: Zap, color: "text-[#94602B] dark:text-[#E2B887]" },
-  coping_mechanism: { label: "What Helps", icon: Shield, color: "text-[#436654] dark:text-[#A3C2B1]" },
-  mood_correlation: { label: "Pattern", icon: Lightbulb, color: "text-[#4A5B7C] dark:text-[#8FA1C4]" },
-  writing_pattern: { label: "Growth", icon: Sprout, color: "text-[#436654] dark:text-[#A3C2B1]" },
+  trigger: { label: "Trigger", icon: Zap, color: "text-warning" },
+  coping_mechanism: { label: "What Helps", icon: Shield, color: "text-success" },
+  mood_correlation: { label: "Pattern", icon: Lightbulb, color: "text-brand" },
+  writing_pattern: { label: "Growth", icon: Sprout, color: "text-success" },
 };
 
 export function InsightCard({ insight, onAcknowledge }: InsightCardProps) {
@@ -62,7 +62,7 @@ export function InsightCard({ insight, onAcknowledge }: InsightCardProps) {
             variant="ghost"
             size="sm"
             onClick={() => onAcknowledge(insight.id)}
-            className="h-7 text-[11px] rounded-full gap-1 text-[#4A5B7C] dark:text-[#8FA1C4]"
+            className="h-7 text-[11px] rounded-full gap-1 text-brand"
           >
             <Check className="w-3 h-3" />
             Got it

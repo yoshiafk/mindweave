@@ -15,7 +15,7 @@ export function TagCloud({ tags }: TagCloudProps) {
 
   return (
     <Card className="rounded-2xl border-border p-4 flex flex-col gap-3">
-      <h3 className="text-sm font-semibold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+      <h3 className="text-sm font-semibold font-serif text-brand">
         Common Themes
       </h3>
       <div className="flex flex-wrap gap-2">

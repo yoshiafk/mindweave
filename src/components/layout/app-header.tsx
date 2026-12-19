@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { format } from "date-fns";
+import { Shield } from "lucide-react";
 import { MindWeaveMark } from "@/components/brand/mindweave-logo";
 
 export function AppHeader() {
@@ -10,13 +12,14 @@ export function AppHeader() {
   const today = format(new Date(), "EEEE, MMM d");
 
   const tier = session?.user?.subscriptionTier;
+  const isMaster = session?.user?.role === "master";
 
   return (
-    <header className="md:hidden sticky top-0 h-14 border-b border-[#EBE8E0]/60 dark:border-neutral-800 bg-[#FBF9F4]/95 dark:bg-[#181818]/95 backdrop-blur-sm px-4 flex items-center justify-between z-30">
+    <header className="md:hidden sticky top-0 h-14 border-b border-border bg-background/95 backdrop-blur-sm px-4 flex items-center justify-between z-30">
       <div className="flex items-center gap-2.5">
         <MindWeaveMark size="sm" />
         <div className="flex flex-col">
-          <span className="text-lg font-bold font-serif text-[#3E4F6E] dark:text-[#8FA1C4] leading-tight">
+          <span className="text-lg font-bold font-serif text-brand leading-tight">
             MindWeave
           </span>
           <span className="text-[11px] text-muted-foreground font-sans tracking-wide">
@@ -25,15 +28,24 @@ export function AppHeader() {
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
         {tier && tier !== "free" && (
-          <span className="text-[10px] font-semibold bg-[#94602B]/10 dark:bg-[#E2B887]/15 text-[#94602B] dark:text-[#E2B887] px-2.5 py-0.5 rounded-md border border-[#94602B]/25 dark:border-[#E2B887]/25">
+          <span className="text-[10px] font-semibold bg-warning/12 text-warning px-2.5 py-0.5 rounded-md border border-warning/25">
             {tier.toUpperCase()}
           </span>
         )}
+        {isMaster && (
+          <Link
+            href="/admin"
+            aria-label="Admin Console"
+            className="min-h-11 min-w-11 flex items-center justify-center rounded-xl text-muted-foreground hover:text-brand hover:bg-brand-soft/60 transition-colors"
+          >
+            <Shield aria-hidden="true" className="w-4 h-4" />
+          </Link>
+        )}
         <div
           aria-hidden="true"
-          className="w-8 h-8 rounded-full bg-[#EAE7DF] dark:bg-neutral-800 border border-[#DEDBD2] dark:border-neutral-700 flex items-center justify-center text-xs font-semibold text-foreground"
+          className="w-8 h-8 rounded-full bg-muted border border-border flex items-center justify-center text-xs font-semibold text-foreground"
         >
           {session?.user?.name ? session.user.name.charAt(0).toUpperCase() : "U"}
         </div>

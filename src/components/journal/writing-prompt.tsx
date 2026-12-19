@@ -84,10 +84,10 @@ export function WritingPrompt({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 30, scale: 0.95 }}
           transition={{ type: "spring", stiffness: 350, damping: 26 }}
-          className="absolute bottom-4 left-4 right-4 bg-white/95 dark:bg-[#202020]/95 backdrop-blur-md p-4 rounded-2xl border border-[#EBE8E0] dark:border-neutral-800 shadow-[0_10px_30px_-5px_rgba(0,0,0,0.1)] z-40 select-none flex flex-col gap-3"
+          className="absolute bottom-4 left-4 right-4 bg-card/95 backdrop-blur-md p-4 rounded-2xl border border-border shadow-[0_10px_30px_-5px_rgba(0,0,0,0.1)] z-40 select-none flex flex-col gap-3"
         >
           <div className="flex items-center justify-between pb-1 border-b border-border/60">
-            <div className="flex items-center gap-1.5 text-[#94602B] dark:text-[#E2B887]">
+            <div className="flex items-center gap-1.5 text-warning">
               <Feather aria-hidden="true" className="w-3.5 h-3.5" />
               <span className="text-[11px] font-semibold tracking-wide font-sans">
                 Writing Inspiration
@@ -112,7 +112,7 @@ export function WritingPrompt({
             <div className="flex items-center gap-2 mt-1">
               <button
                 onClick={() => onSelectPrompt(currentPrompt)}
-                className="flex-1 flex items-center justify-between text-left px-3 py-2 bg-[#3E4F6E]/5 hover:bg-[#3E4F6E]/10 dark:bg-[#8FA1C4]/10 dark:hover:bg-[#8FA1C4]/20 text-[#3E4F6E] dark:text-[#8FA1C4] rounded-xl text-xs font-medium transition-all group"
+                className="flex-1 flex items-center justify-between text-left px-3 py-2 bg-brand-soft/70 hover:bg-brand-soft text-brand rounded-xl text-xs font-medium transition-all group"
               >
                 <span>Use this prompt</span>
                 <ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />

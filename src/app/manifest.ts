@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
+import { THEME_PALETTE } from "@/config/theme";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -10,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#F8F6F1",
-    theme_color: "#4A5B7C",
+    background_color: THEME_PALETTE.light.canvas,
+    theme_color: THEME_PALETTE.light.brand,
     categories: ["lifestyle", "health"],
     icons: [
       {

@@ -64,7 +64,7 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
   if (isLoading) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-8">
-        <Loader2 aria-hidden="true" className="w-8 h-8 text-[#3E4F6E] dark:text-[#8FA1C4] animate-spin mb-4" />
+        <Loader2 aria-hidden="true" className="w-8 h-8 text-brand animate-spin mb-4" />
         <p className="text-xs text-muted-foreground font-sans">Opening your journal...</p>
       </div>
     );
@@ -81,7 +81,7 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
         <div className="w-16 h-16 rounded-full bg-amber-500/10 dark:bg-amber-400/10 flex items-center justify-center border border-amber-500/20 mb-6">
           <Lock className="w-7 h-7 text-amber-600 dark:text-amber-400" />
         </div>
-        <h3 className="text-lg font-bold font-serif text-[#3E4F6E] dark:text-[#8FA1C4] mb-3">
+        <h3 className="text-lg font-bold font-serif text-brand mb-3">
           From Your Archive
         </h3>
         <p className="text-xs text-neutral-500 dark:text-neutral-400 leading-relaxed mb-8 max-w-[280px]">
@@ -90,7 +90,7 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
         <div className="flex flex-col gap-3 w-full px-4">
           <Button
             onClick={() => router.push("/settings")}
-            className="w-full bg-[#3E4F6E] hover:bg-[#2C3B57] dark:bg-[#8FA1C4] dark:hover:bg-[#7287AD] text-white dark:text-neutral-900 rounded-full font-sans text-xs h-10 shadow-sm"
+            className="w-full bg-primary hover:bg-brand-hover dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-neutral-900 rounded-full font-sans text-xs h-10 shadow-sm"
           >
             Explore Premium
           </Button>
@@ -114,7 +114,7 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
         </p>
         <Button
           onClick={handleBack}
-          className="bg-[#3E4F6E] text-white rounded-full font-sans text-xs px-6 py-2 h-auto"
+          className="bg-primary text-white rounded-full font-sans text-xs px-6 py-2 h-auto"
         >
           Return to Journal
         </Button>
@@ -158,7 +158,7 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
   return (
     <div className="flex-1 flex flex-col p-5 sm:p-6 md:p-8 lg:p-10 pb-24 max-w-3xl w-full mx-auto select-none relative">
       {/* Top Header Navigation Bar */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#EBE8E0]/60 dark:border-neutral-800/60 mb-6">
+      <div className="flex items-center justify-between pb-3 border-b border-border/60 dark:border-neutral-800/60 mb-6">
         <button
           type="button"
           onClick={handleBack}
@@ -173,7 +173,7 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
             variant="ghost"
             size="icon"
             onClick={() => setIsEditing(true)}
-            className="w-11 h-11 rounded-full text-muted-foreground hover:text-[#3E4F6E] dark:hover:text-[#8FA1C4]"
+            className="w-11 h-11 rounded-full text-muted-foreground hover:text-brand"
             aria-label="Edit entry"
           >
             <Edit2 aria-hidden="true" className="w-4 h-4" />
@@ -195,7 +195,7 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
       <div className="flex flex-col gap-6">
         {/* Header Metadata */}
         <div className="flex flex-col gap-2">
-          <h2 className="text-xl font-bold font-serif text-[#3E4F6E] dark:text-[#8FA1C4] leading-tight">
+          <h2 className="text-xl font-bold font-serif text-brand leading-tight">
             {dateFormatted}
           </h2>
           
@@ -214,7 +214,7 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
         </div>
 
         {/* Mood Progression & Tags */}
-        <div className="flex flex-col gap-3 py-3 border-y border-[#EBE8E0]/40 dark:border-neutral-800/40">
+        <div className="flex flex-col gap-3 py-3 border-y border-border/40 dark:border-neutral-800/40">
           {/* Mood block */}
           {(moodBeforeConfig || moodAfterConfig) && (
             <div className="flex items-center justify-between text-xs">
@@ -222,7 +222,7 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
                 Emotional Shift
               </span>
               
-              <div className="flex items-center gap-1.5 bg-[#F2EFE9]/50 dark:bg-neutral-800/45 px-3 py-1 rounded-full border border-[#E4DFD5]/40">
+              <div className="flex items-center gap-1.5 bg-surface-sunken px-3 py-1 rounded-full border border-border/60">
                 {moodBeforeConfig && (
                   <span className="flex items-center gap-1.5 font-sans">
                     <MoodIllustration mood={entry.moodBefore as Mood} size="sm" />
@@ -254,7 +254,7 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
                 {entry.tags.map((tag: string) => (
                   <Badge
                     key={tag}
-                    className="bg-[#F2EFE9]/40 border-[#E4DFD5]/40 text-neutral-500 text-[10px] font-sans font-normal px-2.5 py-0.5 rounded-full dark:bg-neutral-800/50 dark:border-neutral-700/30 dark:text-neutral-400"
+                    className="bg-surface-sunken/50 border-border/40 text-neutral-500 text-[10px] font-sans font-normal px-2.5 py-0.5 rounded-full dark:bg-neutral-800/50 dark:border-neutral-700/30 dark:text-neutral-400"
                   >
                     #{tag}
                   </Badge>

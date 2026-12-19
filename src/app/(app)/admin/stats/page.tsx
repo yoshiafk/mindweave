@@ -1,82 +1,83 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { PERMISSIONS } from "@/config/permissions";
 import { Card } from "@/components/ui/card";
+import { PageHeader, PageShell, StatTile } from "@/components/design-system";
 
 interface AdminStats {
   totalUsers: number;
   activeUsers30d: number;
+  newUsers7d: number;
+  inactiveUsers: number;
   freeUsers: number;
   premiumUsers: number;
+  activeSubscriptions: number;
   totalEntries: number;
   entriesThisWeek: number;
   totalStories: number;
   totalReflections: number;
+  recentAuditCount24h: number;
 }
 
 export default function AdminStatsPage() {
   const { hasPermission } = useAuth();
+  const canAccess = hasPermission(PERMISSIONS.ADMIN_ACCESS);
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!hasPermission(PERMISSIONS.ADMIN_ACCESS)) return;
+    if (!canAccess) return;
     fetch("/api/admin/stats")
       .then((r) => r.json())
       .then((json) => {
         if (json.success) setStats(json.data);
       })
       .finally(() => setLoading(false));
-  }, [hasPermission]);
+  }, [canAccess]);
 
-  if (!hasPermission(PERMISSIONS.ADMIN_ACCESS)) {
-    return <div className="p-8 text-center text-sm text-muted-foreground">Admin access required.</div>;
+  if (!canAccess) {
+    return (
+      <PageShell width="workspace">
+        <Card className="rounded-2xl border-border p-8 text-center text-sm text-muted-foreground shadow-none">
+          Admin access is required to view system totals.
+        </Card>
+      </PageShell>
+    );
   }
 
   return (
-    <div className="flex flex-col gap-5 p-5 sm:p-6 md:p-8 lg:p-10 pb-24 max-w-5xl w-full mx-auto">
-      <div className="flex items-center gap-3">
-        <Link
-          href="/admin"
-          aria-label="Back to admin"
-          className="min-h-11 min-w-11 flex items-center justify-center -ml-2 rounded-full hover:bg-muted text-muted-foreground"
-        >
-          <ArrowLeft aria-hidden="true" className="w-4 h-4" />
-        </Link>
-        <h2 className="text-xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
-          System Stats
-        </h2>
-      </div>
+    <PageShell width="workspace">
+      <PageHeader
+        title="System Totals"
+        description="Snapshot of live accounts, subscriptions, writing volume, and recent audit activity."
+        backHref="/admin"
+        backLabel="Back to Admin Console"
+      />
 
       {loading || !stats ? (
-        <div className="py-10 flex justify-center">
-          <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+        <div className="py-12 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+          <Loader2 className="w-4 h-4 animate-spin" />
+          <span>Loading system totals...</span>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
-          {[
-            ["Total Users", stats.totalUsers],
-            ["Active (30d)", stats.activeUsers30d],
-            ["Free Tier", stats.freeUsers],
-            ["Premium / Master", stats.premiumUsers],
-            ["Total Entries", stats.totalEntries],
-            ["Entries (7d)", stats.entriesThisWeek],
-            ["Weekly Stories", stats.totalStories],
-            ["AI Reflections", stats.totalReflections],
-          ].map(([label, val]) => (
-            <Card key={String(label)} className="rounded-2xl border-border p-4 flex flex-col gap-0.5">
-              <span className="text-2xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
-                {val}
-              </span>
-              <span className="text-[11px] text-muted-foreground">{label}</span>
-            </Card>
-          ))}
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
+          <StatTile label="Total Users" value={stats.totalUsers} />
+          <StatTile label="Active (30d)" value={stats.activeUsers30d} />
+          <StatTile label="New Users (7d)" value={stats.newUsers7d} tone="warm" />
+          <StatTile label="Inactive Accounts" value={stats.inactiveUsers} tone="default" />
+          <StatTile label="Free Tier" value={stats.freeUsers} tone="default" />
+          <StatTile label="Premium / Master" value={stats.premiumUsers} tone="warm" />
+          <StatTile label="Active Subscriptions" value={stats.activeSubscriptions} tone="warm" />
+          <StatTile label="Total Entries" value={stats.totalEntries} />
+          <StatTile label="Entries (7d)" value={stats.entriesThisWeek} />
+          <StatTile label="Weekly Stories" value={stats.totalStories} tone="default" />
+          <StatTile label="Gentle Reflections" value={stats.totalReflections} tone="default" />
+          <StatTile label="Audit Events (24h)" value={stats.recentAuditCount24h} tone="default" />
         </div>
       )}
-    </div>
+    </PageShell>
   );
 }

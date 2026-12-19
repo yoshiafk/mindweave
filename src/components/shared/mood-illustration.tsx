@@ -28,8 +28,8 @@ const TRANSFORM_CENTER_STYLE: React.CSSProperties = {
   transformOrigin: "center",
 };
 
-const INK_STROKE_CLASS = "stroke-[#2E3748] dark:stroke-[#E6E2D8]";
-const INK_FILL_CLASS = "fill-[#2E3748] dark:fill-[#E6E2D8]";
+const INK_STROKE_CLASS = "stroke-ink";
+const INK_FILL_CLASS = "fill-ink";
 
 type MotionState = "idle" | "hovered" | "selected";
 
@@ -410,7 +410,7 @@ function renderAnimatedFeatures(mood: Mood, colorVar: string, state: MotionState
 
 /**
  * Hand-drawn editorial ink face illustration matching MindWeave's Open Doodles linework.
- * Pairs #2E3748 (light) / #E6E2D8 (dark) ink strokes with an offset mood-color wash.
+ * Pairs theme ink strokes (--ink) with an offset mood-color wash.
  * Pass `animated` on interactive pickers to enable finite, emotion-tailored hover and selection motion.
  */
 export function MoodIllustration({

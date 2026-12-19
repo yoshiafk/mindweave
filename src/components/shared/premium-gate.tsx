@@ -34,22 +34,22 @@ export function PremiumGate({
   }
 
   return (
-    <div className="relative rounded-2xl border border-[#B8A9C9]/40 bg-gradient-to-br from-[#4A5B7C]/[0.04] to-[#B8A9C9]/[0.08] p-5 flex flex-col gap-3">
+    <div className="relative rounded-2xl border border-warm/30 bg-gradient-to-br from-brand-soft/50 to-warm-soft/50 p-5 flex flex-col gap-3">
       {fallbackPreview && (
         <div className="opacity-35 blur-[2px] pointer-events-none select-none mb-1">
           {fallbackPreview}
         </div>
       )}
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-full bg-[#4A5B7C]/10 dark:bg-[#8FA1C4]/15 flex items-center justify-center shrink-0">
-          <Lock className="w-4 h-4 text-[#4A5B7C] dark:text-[#8FA1C4]" />
+        <div className="w-9 h-9 rounded-full bg-brand-soft flex items-center justify-center shrink-0">
+          <Lock className="w-4 h-4 text-brand" />
         </div>
         <div className="flex flex-col gap-1 flex-1">
           <div className="flex items-center gap-1.5">
-            <h4 className="text-sm font-semibold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+            <h4 className="text-sm font-semibold font-serif text-brand">
               {feature}
             </h4>
-            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-[#B8A9C9]/25 text-[#4A5B7C] dark:text-[#D5CBE0]">
+            <span className="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-warm-soft text-brand dark:text-warm">
               Premium
             </span>
           </div>
@@ -60,7 +60,7 @@ export function PremiumGate({
             <Button
               size="sm"
               onClick={() => setModalOpen(true)}
-              className="rounded-full bg-[#4A5B7C] hover:bg-[#3A4A68] text-white text-xs h-11 px-5"
+              className="rounded-full bg-primary hover:bg-brand-hover text-primary-foreground text-xs h-11 px-5"
             >
               Explore Premium
             </Button>

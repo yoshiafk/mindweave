@@ -27,14 +27,14 @@ export default function JournalPage() {
 
   const handleStartWriting = () => {
     if (!moodBefore) {
-      toast.error("Please select a mood before writing.");
+      toast.error("Choose how you're feeling before you start.");
       return;
     }
     setIsWriting(true);
   };
 
   const handleSuccess = () => {
-    toast.success("Journal entry saved successfully.");
+    toast.success("Entry saved.");
     setIsWriting(false);
     setMoodBefore(null);
     setSelectedTags([]);
@@ -57,7 +57,7 @@ export default function JournalPage() {
   }
 
   return (
-    <div className="flex flex-col gap-8 p-6 pb-20 max-w-md w-full mx-auto select-none">
+    <div className="flex flex-col gap-8 p-5 sm:p-6 md:p-8 lg:p-10 pb-20 max-w-3xl w-full mx-auto select-none">
       {/* Date display & introduction */}
       <div className="flex flex-col gap-1.5 text-center mt-2">
         <span className="text-[10px] uppercase font-bold text-neutral-400 dark:text-neutral-500 font-sans tracking-widest">
@@ -77,7 +77,7 @@ export default function JournalPage() {
         <MoodSelector
           value={moodBefore}
           onChange={setMoodBefore}
-          label="Select your mood before writing"
+          label="How are you feeling before writing?"
         />
 
         {/* Tag select */}
@@ -91,10 +91,10 @@ export default function JournalPage() {
         <Button
           onClick={handleStartWriting}
           disabled={!moodBefore}
-          className="w-full bg-[#3E4F6E] hover:bg-[#2C3B57] dark:bg-[#8FA1C4] dark:hover:bg-[#7287AD] text-white dark:text-neutral-900 rounded-full font-sans text-xs h-10 gap-1.5 shadow-sm transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0"
+          className="w-full bg-[#3E4F6E] hover:bg-[#2C3B57] dark:bg-[#8FA1C4] dark:hover:bg-[#7287AD] text-white dark:text-neutral-950 disabled:opacity-100 disabled:bg-muted disabled:text-muted-foreground disabled:border disabled:border-border rounded-xl font-sans text-xs h-11 gap-1.5 shadow-sm transition-colors"
         >
-          <PenLine className="w-3.5 h-3.5" />
-          Start Journaling
+          <PenLine aria-hidden="true" className="w-3.5 h-3.5" />
+          Start Writing
         </Button>
       </div>
 

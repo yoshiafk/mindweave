@@ -1,10 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { after } from "next/server";
-import { requireAuth } from "@/lib/auth-helpers";
+import { requireAuth, hasPermission } from "@/lib/auth-helpers";
+import { PERMISSIONS } from "@/config/permissions";
 import prisma from "@/lib/prisma";
 import { createEntrySchema, entryQuerySchema } from "@/lib/validators/entry";
 import { logAudit } from "@/lib/audit";
-import { geminiModel } from "@/lib/ai/client";
+import { isGeminiConfigured } from "@/lib/ai/client";
+import { generateReflection } from "@/lib/ai/reflection-generator";
+import { checkAndCreateMilestones } from "@/lib/milestones";
+import { sanitizeJournalHtml, countWords } from "@/lib/sanitize";
 
 /**
  * GET /api/entries
@@ -12,7 +16,7 @@ import { geminiModel } from "@/lib/ai/client";
  * Enforces a 7-day history limit for "free" tier accounts.
  */
 export async function GET(req: NextRequest) {
-  const authResult = await requireAuth();
+  const authResult = await requireAuth([PERMISSIONS.VIEW_ENTRIES]);
   if ("error" in authResult) return authResult.error;
   const { user } = authResult;
   const userId = parseInt(user.id, 10);
@@ -44,22 +48,24 @@ export async function GET(req: NextRequest) {
     };
   } = { userId };
 
-  // Enforce 7-day history limit for free users
-  if (user.subscriptionTier === "free") {
-    const cutoffDate = new Date();
-    cutoffDate.setUTCDate(cutoffDate.getUTCDate() - 7);
-    cutoffDate.setUTCHours(0, 0, 0, 0);
-
-    where.entryDate = {
-      gte: cutoffDate,
-    };
+  // Enforce 7-day history limit for users without unlimited_history
+  const hasUnlimitedHistory = hasPermission(user.permissions, PERMISSIONS.UNLIMITED_HISTORY);
+  let freeCutoff: Date | null = null;
+  if (!hasUnlimitedHistory) {
+    freeCutoff = new Date();
+    freeCutoff.setUTCDate(freeCutoff.getUTCDate() - 7);
+    freeCutoff.setUTCHours(0, 0, 0, 0);
+    where.entryDate = { gte: freeCutoff };
   }
 
-  // Handle start/end date filters
+  // Handle start/end date filters without bypassing the free-tier cutoff
   if (startDate || endDate) {
     where.entryDate = where.entryDate || {};
     if (startDate) {
-      where.entryDate.gte = new Date(startDate);
+      const requestedStart = new Date(startDate);
+      where.entryDate.gte = freeCutoff
+        ? new Date(Math.max(freeCutoff.getTime(), requestedStart.getTime()))
+        : requestedStart;
     }
     if (endDate) {
       where.entryDate.lte = new Date(endDate);
@@ -126,7 +132,7 @@ export async function GET(req: NextRequest) {
  * and schedules background AI reflections via next/server after().
  */
 export async function POST(req: NextRequest) {
-  const authResult = await requireAuth();
+  const authResult = await requireAuth([PERMISSIONS.WRITE_ENTRY]);
   if ("error" in authResult) return authResult.error;
   const { user } = authResult;
   const userId = parseInt(user.id, 10);
@@ -142,17 +148,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { entryDate, entryText, moodBefore, moodAfter, tags, isVoiceTranscription } = parsedBody.data;
+    const { entryDate, entryText, moodBefore, moodAfter, tags, isVoiceTranscription, finalize } = parsedBody.data;
 
-    // Calculate word count
-    const wordCount = entryText.trim().split(/\s+/).filter(Boolean).length;
+    // Sanitize HTML and compute accurate word count from plain text
+    const sanitizedText = sanitizeJournalHtml(entryText);
+    const wordCount = countWords(sanitizedText);
 
     // Create journal entry
     const entry = await prisma.journalEntry.create({
       data: {
         userId,
         entryDate: new Date(entryDate),
-        entryText,
+        entryText: sanitizedText,
         moodBefore: moodBefore || null,
         moodAfter: moodAfter || null,
         tags,
@@ -161,20 +168,9 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // Handle milestones & user update in background
-    let milestoneUnlocked = null;
-    const entryCount = await prisma.journalEntry.count({ where: { userId } });
-
-    if (entryCount === 1) {
-      milestoneUnlocked = await prisma.milestone.create({
-        data: {
-          userId,
-          milestoneType: "first_entry",
-          milestoneTitle: "First Step Taken",
-          milestoneDescription: "You wrote your very first journal entry. The journey of healing begins with a single word.",
-        },
-      });
-    }
+    // Evaluate milestones cleanly
+    const newlyAchieved = await checkAndCreateMilestones(userId);
+    const milestoneUnlocked = newlyAchieved[0] ?? null;
 
     // Log audit trail
     await logAudit({
@@ -185,54 +181,56 @@ export async function POST(req: NextRequest) {
       status: "success",
     });
 
-    // Schedule background AI reflection using Next.js after()
-    after(async () => {
-      try {
-        const pref = await prisma.userPreference.findUnique({
-          where: { userId },
-        });
+    // Schedule background AI reflection only when finalized and permitted
+    const canReflect =
+      finalize &&
+      hasPermission(user.permissions, PERMISSIONS.RECEIVE_AI_REFLECTIONS) &&
+      isGeminiConfigured();
 
-        const isMinimalAi = pref?.aiInvolvementLevel === "minimal";
-        const isReflectionsDisabled = pref?.enableReflectiveResponses === false;
-
-        if (isMinimalAi || isReflectionsDisabled) {
-          return;
-        }
-
-        const prompt = `You are MindWeave, an empathetic and insightful AI journaling assistant.
-Review the following journal entry written by a user today. Write a short, comforting, and reflective response (under 150 words) that highlights key emotional insights, validates their feelings, and gently prompts further self-reflection if appropriate. Keep the tone warm, respectful, and safe. Do not offer clinical or medical advice.
-
-Journal Entry:
-"${entryText}"
-
-Mood Before Writing: ${moodBefore || "Not recorded"}
-Mood After Writing: ${moodAfter || "Not recorded"}
-Tags: ${tags.join(", ") || "None"}`;
-
-        const aiResponse = await geminiModel.generateContent({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: {
-            maxOutputTokens: 256,
-            temperature: 0.8,
-          },
-        });
-
-        const reflectionText = aiResponse.response.text()?.trim();
-
-        if (reflectionText) {
-          await prisma.aiReflection.create({
-            data: {
-              entryId: entry.id,
-              userId,
-              reflectionText,
-              reflectionType: "post_entry",
-            },
+    if (canReflect) {
+      after(async () => {
+        try {
+          const pref = await prisma.userPreference.findUnique({
+            where: { userId },
           });
+
+          const isMinimalAi = pref?.aiInvolvementLevel === "minimal";
+          const isReflectionsDisabled = pref?.enableReflectiveResponses === false;
+
+          if (isMinimalAi || isReflectionsDisabled) {
+            return;
+          }
+
+          const recent = await prisma.journalEntry.findMany({
+            where: { userId, id: { not: entry.id } },
+            orderBy: { entryDate: "desc" },
+            take: 3,
+            select: { entryText: true },
+          });
+
+          const reflectionText = await generateReflection({
+            entryText: sanitizedText,
+            moodBefore,
+            moodAfter,
+            tags,
+            recentEntries: recent.map((r) => r.entryText),
+          });
+
+          if (reflectionText) {
+            await prisma.aiReflection.create({
+              data: {
+                entryId: entry.id,
+                userId,
+                reflectionText,
+                reflectionType: "post_entry",
+              },
+            });
+          }
+        } catch (aiError) {
+          console.error("Background AI reflection generation failed:", aiError);
         }
-      } catch (aiError) {
-        console.error("Background AI reflection generation failed:", aiError);
-      }
-    });
+      });
+    }
 
     return NextResponse.json({
       success: true,

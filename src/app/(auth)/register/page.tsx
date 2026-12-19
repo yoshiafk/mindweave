@@ -62,9 +62,9 @@ export default function RegisterPage() {
   const strengthPercentage = (strengthScore / 5) * 100;
 
   const getStrengthColor = () => {
-    if (strengthScore <= 2) return "bg-destructive"; // Red
-    if (strengthScore <= 4) return "bg-warning";     // Amber
-    return "bg-success";                             // Forest Green
+    if (strengthScore <= 2) return "bg-destructive";
+    if (strengthScore <= 4) return "bg-warning";
+    return "bg-success";
   };
 
   const getStrengthLabel = () => {
@@ -90,7 +90,7 @@ export default function RegisterPage() {
       const result = await response.json();
 
       if (!response.ok) {
-        toast.error(result.message || "Registration failed. Please try again.");
+        toast.error(result.message || "Could not create your account. Please try again.");
         return;
       }
 
@@ -113,7 +113,7 @@ export default function RegisterPage() {
       }
     } catch (error) {
       console.error("Registration submission error:", error);
-      toast.error("An unexpected error occurred during registration. Please try again.");
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -126,7 +126,7 @@ export default function RegisterPage() {
           Create account
         </CardTitle>
         <CardDescription className="text-center text-muted-foreground font-sans">
-          Start your emotional processing and journaling journey
+          Create a private space for daily writing
         </CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit(onSubmit)}>
@@ -139,7 +139,7 @@ export default function RegisterPage() {
             <Input
               id="name"
               type="text"
-              placeholder="E.g. Haruki"
+              placeholder="Your name"
               disabled={isLoading}
               className="bg-background border-border/80 focus-visible:ring-primary h-11"
               {...register("name")}

@@ -1,10 +1,15 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-helpers";
+import { logAudit } from "@/lib/audit";
 import { z } from "zod";
 
 const updateProfileSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters").max(100, "Name must be at most 100 characters"),
+});
+
+const deleteAccountSchema = z.object({
+  confirmation: z.literal("DELETE ACCOUNT"),
 });
 
 export async function GET() {
@@ -102,6 +107,47 @@ export async function PUT(req: Request) {
     });
   } catch (error) {
     console.error("PUT /api/users/me error:", error);
+    return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    const authResult = await requireAuth();
+    if ("error" in authResult) {
+      return authResult.error;
+    }
+
+    const userId = parseInt(authResult.user.id, 10);
+    if (isNaN(userId)) {
+      return NextResponse.json({ success: false, message: "Invalid user session ID" }, { status: 400 });
+    }
+
+    const body = await req.json();
+    const parsed = deleteAccountSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, message: 'Please confirm by sending "DELETE ACCOUNT".' },
+        { status: 400 }
+      );
+    }
+
+    await logAudit({
+      userId,
+      action: "delete_account",
+      resourceType: "user",
+      resourceId: userId,
+      status: "success",
+    });
+
+    await prisma.user.delete({ where: { id: userId } });
+
+    return NextResponse.json({
+      success: true,
+      message: "Your account has been permanently deleted.",
+    });
+  } catch (error) {
+    console.error("DELETE /api/users/me error:", error);
     return NextResponse.json({ success: false, message: "Internal server error" }, { status: 500 });
   }
 }

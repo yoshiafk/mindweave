@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env.*
+agent-tasks
+docs
+*.log
+coverage
+.vscode
+README.md
+playwright-report
+test-results

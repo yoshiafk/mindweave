@@ -32,7 +32,7 @@ export function TagPicker({
     <div className="w-full flex flex-col gap-2 py-2">
       <div className="flex items-center justify-between px-1">
         <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 font-sans tracking-wide">
-          Focus tags
+          Themes (optional)
         </span>
         <span className="text-[10px] text-neutral-400 dark:text-neutral-500">
           {selectedTags.length}/{maxTags} selected

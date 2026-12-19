@@ -7,8 +7,6 @@ import { logAudit } from "@/lib/audit";
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    
-    // 1. Validate inputs
     const result = resetPasswordSchema.safeParse(body);
     if (!result.success) {
       return NextResponse.json(
@@ -19,7 +17,6 @@ export async function POST(req: Request) {
 
     const { token, newPassword } = result.data;
 
-    // 2. Find user with matching token and valid expiry
     const user = await prisma.user.findFirst({
       where: {
         resetPasswordToken: token,
@@ -36,10 +33,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 3. Hash the new password
     const hashedPassword = await bcrypt.hash(newPassword, 12);
-
-    // 4. Update password and clear token/expiry
     await prisma.user.update({
       where: { id: user.id },
       data: {
@@ -49,7 +43,6 @@ export async function POST(req: Request) {
       },
     });
 
-    // 5. Log audit event
     await logAudit({
       userId: user.id,
       action: "reset_password",

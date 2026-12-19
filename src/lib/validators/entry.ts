@@ -8,6 +8,7 @@ export const createEntrySchema = z.object({
   moodAfter: z.enum(MOODS).optional(),
   tags: z.array(z.string()).max(10, "You can select up to 10 tags").default([]),
   isVoiceTranscription: z.boolean().default(false),
+  finalize: z.boolean().default(true),
 });
 
 export const updateEntrySchema = z.object({
@@ -15,6 +16,7 @@ export const updateEntrySchema = z.object({
   moodBefore: z.enum(MOODS).optional(),
   moodAfter: z.enum(MOODS).optional(),
   tags: z.array(z.string()).max(10).optional(),
+  finalize: z.boolean().optional(),
 });
 
 export const entryQuerySchema = z.object({

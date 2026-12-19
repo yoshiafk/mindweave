@@ -51,7 +51,7 @@ function LoginForm() {
       }
     } catch (error) {
       console.error("Login submission error:", error);
-      toast.error("An unexpected error occurred. Please try again.");
+      toast.error("Something went wrong. Please try again.");
     } finally {
       setIsLoading(false);
     }
@@ -145,7 +145,7 @@ export default function LoginPage() {
     <Suspense fallback={
       <Card className="border-border/60 bg-card shadow-sm text-center py-12">
         <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-        <p className="text-muted-foreground mt-4 text-sm font-sans">Loading login form...</p>
+        <p className="text-muted-foreground mt-4 text-sm font-sans">Opening sign in...</p>
       </Card>
     }>
       <LoginForm />

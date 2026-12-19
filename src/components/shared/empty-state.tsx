@@ -19,9 +19,7 @@ export function EmptyState({
 }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center justify-center text-center p-8 py-16 animate-fade-in select-none">
-      {/* Decorative pulse ring around the icon */}
       <div className="relative mb-6 flex items-center justify-center w-16 h-16 rounded-full bg-[#F2EFE9] dark:bg-neutral-800 border border-[#E4DFD5]/60 dark:border-neutral-700/60">
-        <div className="absolute inset-0 rounded-full bg-[#EAE7DF] dark:bg-neutral-800/40 animate-ping opacity-25" />
         {icon}
       </div>
       
@@ -29,7 +27,7 @@ export function EmptyState({
         {title}
       </h3>
       
-      <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-[280px] leading-relaxed mb-6 font-sans">
+      <p className="text-xs text-muted-foreground max-w-[280px] leading-relaxed mb-6 font-sans">
         {description}
       </p>
 

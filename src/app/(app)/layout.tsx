@@ -1,7 +1,9 @@
 import React from "react";
 import { MobileShell } from "@/components/layout/mobile-shell";
+import { DesktopSidebar } from "@/components/layout/desktop-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { BottomNav } from "@/components/layout/bottom-nav";
+import { PreferencesSync } from "@/components/settings/preferences-sync";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -10,11 +12,22 @@ interface AppLayoutProps {
 export default function AppLayout({ children }: AppLayoutProps) {
   return (
     <MobileShell>
-      <AppHeader />
-      <main className="flex-1 overflow-y-auto relative flex flex-col bg-[#FBF9F4] dark:bg-[#181818] text-neutral-800 dark:text-neutral-200">
-        {children}
-      </main>
-      <BottomNav />
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+      <PreferencesSync />
+      <DesktopSidebar />
+      <div className="flex-1 flex flex-col min-w-0 min-h-dvh">
+        <AppHeader />
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="flex-1 overflow-y-auto relative flex flex-col bg-[#FBF9F4] dark:bg-[#181818] text-neutral-800 dark:text-neutral-200"
+        >
+          {children}
+        </main>
+        <BottomNav />
+      </div>
     </MobileShell>
   );
 }

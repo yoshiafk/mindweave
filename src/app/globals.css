@@ -4,13 +4,7 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* ================================================
-   MindWeave Design System
-   ================================================
-   Based on the MindWeave Design Specification.
-   Colors: Japanese wabi-sabi + Scandinavian minimalism
-   Feel: Calm, empathetic, genuine, safe, thoughtful
-   ================================================ */
+/* MindWeave design system tokens (warm wabi-sabi light, warm black dark) */
 
 @theme inline {
   --color-background: var(--background);
@@ -30,7 +24,7 @@
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
 
-  /* Chart tokens — MindWeave mood palette */
+  /* Chart tokens using MindWeave mood palette */
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
@@ -79,10 +73,7 @@
   --color-mood-great: var(--mood-great);
 }
 
-/* ================================================
-   LIGHT MODE — Warm Cream
-   Inspired by: analog journaling, twilight sky
-   ================================================ */
+/* Light mode: warm cream */
 :root {
   /* Brand */
   --twilight: oklch(0.459 0.043 256.5);   /* #4A5B7C — Twilight Blue */
@@ -115,7 +106,7 @@
   --muted-foreground: oklch(0.48 0.005 285); /* #6B6B6B */
   --accent: oklch(0.93 0.02 295);         /* light lavender */
   --accent-foreground: oklch(0.35 0.04 295);
-  --destructive: oklch(0.65 0.1 15);      /* #C67B7B muted red */
+  --destructive: oklch(0.49 0.115 20);      /* #9E4747 muted crimson, 6.09:1 with white */
   --border: oklch(0.925 0.005 90);        /* #E8E6E1 barely there */
   --input: oklch(0.925 0.005 90);
   --ring: oklch(0.459 0.043 256.5);       /* twilight blue */
@@ -139,10 +130,7 @@
   --sidebar-ring: oklch(0.459 0.043 256.5);
 }
 
-/* ================================================
-   DARK MODE — Warm Black
-   Not pure black — warm, inviting darkness
-   ================================================ */
+/* Dark mode: warm black */
 .dark {
   --twilight: oklch(0.55 0.04 256.5);     /* lighter twilight for dark */
   --lavender: oklch(0.65 0.04 295);       /* adjusted lavender */
@@ -183,9 +171,7 @@
   --sidebar-ring: oklch(0.55 0.04 256.5);
 }
 
-/* ================================================
-   BASE STYLES & TYPOGRAPHY
-   ================================================ */
+/* Base styles and typography */
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -195,6 +181,58 @@
   }
   html {
     @apply font-sans scroll-smooth;
+  }
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  label:has(> input[type="checkbox"], > input[type="radio"]),
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [role="switch"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"],
+  input[type="range"],
+  input[type="color"] {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  .skip-link {
+    position: absolute;
+    top: -48px;
+    left: 12px;
+    background: #4A5B7C;
+    color: #FFFFFF;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    z-index: 100;
+  }
+  .skip-link:focus {
+    top: 12px;
+  }
+
+  /* User-configurable text size scaling */
+  html[data-text-size="small"] {
+    font-size: 14.5px;
+  }
+  html[data-text-size="medium"] {
+    font-size: 16px;
+  }
+  html[data-text-size="large"] {
+    font-size: 17.5px;
   }
 
   /* Journal entry typography — generous line height for breathing room */
@@ -223,10 +261,7 @@
   }
 }
 
-/* ================================================
-   CUSTOM ANIMATIONS
-   Per Design Spec Section 4 & 13
-   ================================================ */
+/* Custom animations */
 @layer utilities {
   /* Gentle fade in */
   .animate-fade-in {
@@ -266,4 +301,15 @@
 @keyframes pulseSoft {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.03); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-fade-in,
+  .animate-slide-up,
+  .animate-pulse-soft {
+    animation: none !important;
+  }
 }

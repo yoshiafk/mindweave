@@ -69,3 +69,5 @@ ehthumbs.db
 # Misc
 *.pem
 *.key
+.vercel
+.env*

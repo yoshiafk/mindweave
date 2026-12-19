@@ -3,12 +3,20 @@ import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { registerSchema } from "@/lib/validators/auth";
 import { logAudit } from "@/lib/audit";
+import { checkLoginRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: Request) {
   try {
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+    const rl = await checkLoginRateLimit(`register:${ip}`);
+    if (rl && !rl.success) {
+      return NextResponse.json(
+        { success: false, message: "Too many attempts. Please try again in a few minutes." },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json();
-    
-    // 1. Validate inputs
     const result = registerSchema.safeParse(body);
     if (!result.success) {
       return NextResponse.json(
@@ -18,8 +26,6 @@ export async function POST(req: Request) {
     }
 
     const { email, password, name } = result.data;
-
-    // 2. Check if user already exists
     const existingUser = await prisma.user.findUnique({
       where: { email: email.toLowerCase() },
     });
@@ -31,7 +37,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // 3. Find the default 'user' role
     const userRole = await prisma.role.findUnique({
       where: { name: "user" },
     });
@@ -44,10 +49,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 4. Hash the password
     const hashedPassword = await bcrypt.hash(password, 12);
-
-    // 5. Create user along with default preferences and subscription atomically
     const user = await prisma.user.create({
       data: {
         email: email.toLowerCase(),
@@ -83,7 +85,6 @@ export async function POST(req: Request) {
       },
     });
 
-    // 6. Log audit event
     await logAudit({
       userId: user.id,
       action: "register",

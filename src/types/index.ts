@@ -1,6 +1,4 @@
-// ================================================
-// MindWeave — Shared TypeScript Types
-// ================================================
+// MindWeave shared TypeScript types
 
 // Mood types matching Design Spec Section 3.3
 export const MOODS = ["heavy", "sad", "okay", "good", "great"] as const;
@@ -9,13 +7,13 @@ export type Mood = (typeof MOODS)[number];
 // Mood metadata for UI rendering
 export const MOOD_CONFIG: Record<
   Mood,
-  { emoji: string; label: string; cssVar: string }
+  { label: string; cssVar: string }
 > = {
-  heavy: { emoji: "😢", label: "Heavy", cssVar: "var(--mood-heavy)" },
-  sad: { emoji: "😟", label: "Sad", cssVar: "var(--mood-sad)" },
-  okay: { emoji: "😐", label: "Okay", cssVar: "var(--mood-okay)" },
-  good: { emoji: "🙂", label: "Good", cssVar: "var(--mood-good)" },
-  great: { emoji: "😊", label: "Great", cssVar: "var(--mood-great)" },
+  heavy: { label: "Heavy", cssVar: "var(--mood-heavy)" },
+  sad: { label: "Sad", cssVar: "var(--mood-sad)" },
+  okay: { label: "Okay", cssVar: "var(--mood-okay)" },
+  good: { label: "Good", cssVar: "var(--mood-good)" },
+  great: { label: "Great", cssVar: "var(--mood-great)" },
 };
 
 // Narrative styles for weekly stories
@@ -80,16 +78,16 @@ export const AI_LEVEL_CONFIG: Record<
 > = {
   full: {
     label: "Full",
-    description: "All AI features enabled — stories, reflections, insights",
+    description: "Stories, entry reflections, and emotional patterns",
   },
   moderate: {
     label: "Moderate",
-    description: "Weekly stories only — our recommendation",
+    description: "Weekly stories only (recommended)",
     recommended: true,
   },
   minimal: {
     label: "Minimal",
-    description: "Just journaling — no AI features",
+    description: "Private writing only, all guidance turned off",
   },
 };
 
@@ -144,4 +142,100 @@ export interface JournalEntry {
   updatedAt: string | Date;
   reflections?: AiReflection[];
 }
+
+// ============================================
+// Preferences, Stories, Insights & Milestones
+// ============================================
+
+export type TextSize = "small" | "medium" | "large";
+export type ThemePreference = "light" | "dark" | "system";
+export type Weekday =
+  | "sunday"
+  | "monday"
+  | "tuesday"
+  | "wednesday"
+  | "thursday"
+  | "friday"
+  | "saturday";
+
+export interface UserPreferencesData {
+  id?: number;
+  userId?: number;
+  aiInvolvementLevel: AiLevel;
+  enableReflectiveResponses: boolean;
+  enablePatternInsights: boolean;
+  enableWritingPrompts: boolean;
+  notificationDailyReminder: boolean;
+  notificationTime: string;
+  notificationWeeklyStory: boolean;
+  theme: ThemePreference;
+  textSize: TextSize;
+  weeklyStoryDay: Weekday;
+  narrativeStylePreference: NarrativeStyle;
+}
+
+export interface EmotionalJourneyPoint {
+  day: string;
+  date?: string;
+  mood: Mood | string;
+}
+
+export interface WeeklyStorySummary {
+  id: number;
+  weekStartDate: string | Date;
+  weekEndDate: string | Date;
+  storyTitle: string | null;
+  preview: string;
+  narrativeStyle: NarrativeStyle | string;
+  keyThemes: string[];
+  entryCount: number | null;
+  isFavorited: boolean;
+  emotionalJourney?: EmotionalJourneyPoint[] | null;
+  createdAt: string | Date;
+}
+
+export interface WeeklyStoryDetail extends Omit<WeeklyStorySummary, "preview"> {
+  userId: number;
+  storyContent: string;
+  highlightedQuotes: string[];
+  strengthRecognition: string | null;
+  aiProcessingTime: number | null;
+}
+
+export type InsightType =
+  | "trigger"
+  | "coping_mechanism"
+  | "mood_correlation"
+  | "writing_pattern";
+
+export interface PatternInsightItem {
+  id: number;
+  insightType: InsightType | string | null;
+  insightTitle: string | null;
+  insightDescription: string | null;
+  supportingData: Record<string, unknown> | null;
+  dateRangeStart: string | Date | null;
+  dateRangeEnd: string | Date | null;
+  confidenceScore: number | string | null;
+  isAcknowledged: boolean;
+  createdAt: string | Date;
+}
+
+export interface MilestoneItem {
+  id: number;
+  milestoneType: string;
+  milestoneTitle: string | null;
+  milestoneDescription: string | null;
+  achievedAt: string | Date;
+  isViewed: boolean;
+}
+
+export const MOOD_SCORES: Record<Mood, number> = {
+  heavy: 1,
+  sad: 2,
+  okay: 3,
+  good: 4,
+  great: 5,
+};
+
 

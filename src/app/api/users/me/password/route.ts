@@ -7,7 +7,6 @@ import { logAudit } from "@/lib/audit";
 
 export async function PUT(req: Request) {
   try {
-    // 1. Protect route and retrieve user
     const authResult = await requireAuth();
     if ("error" in authResult) {
       return authResult.error;
@@ -21,8 +20,6 @@ export async function PUT(req: Request) {
     }
 
     const body = await req.json();
-    
-    // 2. Validate input fields
     const result = changePasswordSchema.safeParse(body);
     if (!result.success) {
       return NextResponse.json(
@@ -33,7 +30,6 @@ export async function PUT(req: Request) {
 
     const { currentPassword, newPassword } = result.data;
 
-    // 3. Retrieve user database record to compare current password
     const dbUser = await prisma.user.findUnique({
       where: { id: userId },
     });
@@ -42,7 +38,6 @@ export async function PUT(req: Request) {
       return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
     }
 
-    // 4. Verify current password
     const isPasswordValid = await bcrypt.compare(currentPassword, dbUser.passwordHash);
     if (!isPasswordValid) {
       await logAudit({
@@ -60,16 +55,12 @@ export async function PUT(req: Request) {
       );
     }
 
-    // 5. Hash new password
     const newHashedPassword = await bcrypt.hash(newPassword, 12);
-
-    // 6. Update user password
     await prisma.user.update({
       where: { id: dbUser.id },
       data: { passwordHash: newHashedPassword },
     });
 
-    // 7. Log success audit event
     await logAudit({
       userId: dbUser.id,
       action: "change_password",

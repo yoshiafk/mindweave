@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/weekly-stories",
+      "schedule": "0 18 * * 0"
+    },
+    {
+      "path": "/api/cron/cleanup-tokens",
+      "schedule": "0 0 * * *"
+    }
+  ]
+}

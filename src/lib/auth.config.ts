@@ -1,6 +1,7 @@
 import type { NextAuthConfig } from "next-auth";
 
 export const authConfig = {
+  trustHost: true,
   providers: [], // Required by NextAuthConfig type, populated in auth.ts
   session: {
     strategy: "jwt",

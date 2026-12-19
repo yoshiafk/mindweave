@@ -1,23 +1,16 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
-// ================================================
-// Prisma Client Singleton
-// ================================================
-// Prisma 7 requires a driver adapter. We use
-// @prisma/adapter-pg for local Docker PostgreSQL
-// and Neon in production.
-//
-// In development, HMR can create multiple clients.
-// This singleton caches on globalThis to prevent that.
-// ================================================
+// Cache Prisma client on globalThis in dev to prevent HMR connection leaks.
+// Prisma 7 requires the Pg driver adapter.
 
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };
 
 function createPrismaClient(): PrismaClient {
-  const connectionString = process.env.DATABASE_URL!;
+  const connectionString =
+    process.env.DATABASE_URL_POOLED || process.env.DATABASE_URL!;
   const adapter = new PrismaPg({ connectionString });
 
   return new PrismaClient({

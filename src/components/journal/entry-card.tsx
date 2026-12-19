@@ -4,18 +4,10 @@ import React from "react";
 import Link from "next/link";
 import { format } from "date-fns";
 import { type Mood, MOOD_CONFIG } from "@/types";
+import { MoodIllustration } from "@/components/shared/mood-illustration";
 import { Badge } from "@/components/ui/badge";
 import { FileText, ArrowRight } from "lucide-react";
-// Clean HTML to plain text helper (for TiPtap rich-text snippet)
-function getPlainText(htmlString: string): string {
-  if (typeof window === "undefined") {
-    // Basic server-side regex strip
-    return htmlString.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-  }
-  const tempDiv = document.createElement("div");
-  tempDiv.innerHTML = htmlString;
-  return tempDiv.textContent || tempDiv.innerText || "";
-}
+import { stripHtmlToText } from "@/lib/sanitize";
 
 interface EntryCardProps {
   entry: {
@@ -32,7 +24,7 @@ interface EntryCardProps {
 export function EntryCard({ entry }: EntryCardProps) {
   const dateObj = new Date(entry.entryDate);
   const formattedDate = format(dateObj, "MMM d, yyyy");
-  const plainTextSnippet = getPlainText(entry.entryText);
+  const plainTextSnippet = stripHtmlToText(entry.entryText);
 
   const moodBeforeConfig = entry.moodBefore ? MOOD_CONFIG[entry.moodBefore as Mood] : null;
   const moodAfterConfig = entry.moodAfter ? MOOD_CONFIG[entry.moodAfter as Mood] : null;
@@ -57,20 +49,20 @@ export function EntryCard({ entry }: EntryCardProps) {
             {formattedDate}
           </span>
 
-          <div className="flex items-center gap-1 bg-[#FBFBFB] dark:bg-neutral-900 border border-[#F2EFE9] dark:border-neutral-800/80 px-2 py-0.5 rounded-full select-none">
+          <div className="flex items-center gap-1 bg-[#FBFBFB] dark:bg-neutral-900 border border-[#F2EFE9] dark:border-neutral-800/80 px-2 py-1 rounded-full select-none">
             {moodBeforeConfig && (
-              <span className="text-sm" title={`Before: ${moodBeforeConfig.label}`}>
-                {moodBeforeConfig.emoji}
+              <span className="inline-flex items-center" title={`Before: ${moodBeforeConfig.label}`}>
+                <MoodIllustration mood={entry.moodBefore as Mood} size="sm" />
               </span>
             )}
-            
-            {moodBeforeConfig && moodAfterConfig && moodBeforeConfig.emoji !== moodAfterConfig.emoji && (
-              <ArrowRight className="w-2.5 h-2.5 text-neutral-400 dark:text-neutral-600 mx-0.5 stroke-[2.5]" />
+
+            {moodBeforeConfig && moodAfterConfig && entry.moodBefore !== entry.moodAfter && (
+              <ArrowRight aria-hidden="true" className="w-2.5 h-2.5 text-neutral-400 dark:text-neutral-600 mx-0.5 stroke-[2.5]" />
             )}
-            
-            {moodAfterConfig && moodBeforeConfig?.emoji !== moodAfterConfig.emoji && (
-              <span className="text-sm" title={`After: ${moodAfterConfig.label}`}>
-                {moodAfterConfig.emoji}
+
+            {moodAfterConfig && entry.moodBefore !== entry.moodAfter && (
+              <span className="inline-flex items-center" title={`After: ${moodAfterConfig.label}`}>
+                <MoodIllustration mood={entry.moodAfter as Mood} size="sm" />
               </span>
             )}
           </div>

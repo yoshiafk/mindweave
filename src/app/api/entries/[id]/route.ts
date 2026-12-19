@@ -1,8 +1,12 @@
-import { NextResponse, type NextRequest } from "next/server";
-import { requireAuth } from "@/lib/auth-helpers";
+import { NextResponse, type NextRequest, after } from "next/server";
+import { requireAuth, hasPermission } from "@/lib/auth-helpers";
+import { PERMISSIONS } from "@/config/permissions";
 import prisma from "@/lib/prisma";
 import { updateEntrySchema } from "@/lib/validators/entry";
 import { logAudit } from "@/lib/audit";
+import { sanitizeJournalHtml, countWords } from "@/lib/sanitize";
+import { isGeminiConfigured } from "@/lib/ai/client";
+import { generateReflection } from "@/lib/ai/reflection-generator";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -13,7 +17,7 @@ interface RouteParams {
  * Fetches a single entry by ID. Enforces ownership and the 7-day free tier limit.
  */
 export async function GET(req: NextRequest, { params }: RouteParams) {
-  const authResult = await requireAuth();
+  const authResult = await requireAuth([PERMISSIONS.VIEW_ENTRIES]);
   if ("error" in authResult) return authResult.error;
   const { user } = authResult;
   const userId = parseInt(user.id, 10);
@@ -52,8 +56,8 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
       );
     }
 
-    // Enforce 7-day limit on retrieval for free tier users
-    if (user.subscriptionTier === "free") {
+    // Enforce 7-day limit on retrieval for users without unlimited_history
+    if (!hasPermission(user.permissions, PERMISSIONS.UNLIMITED_HISTORY)) {
       const cutoffDate = new Date();
       cutoffDate.setUTCDate(cutoffDate.getUTCDate() - 7);
       cutoffDate.setUTCHours(0, 0, 0, 0);
@@ -88,7 +92,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
  * Updates a single entry. Validates inputs, checks ownership, and updates word count.
  */
 export async function PUT(req: NextRequest, { params }: RouteParams) {
-  const authResult = await requireAuth();
+  const authResult = await requireAuth([PERMISSIONS.WRITE_ENTRY]);
   if ("error" in authResult) return authResult.error;
   const { user } = authResult;
   const userId = parseInt(user.id, 10);
@@ -132,7 +136,7 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
       );
     }
 
-    const { entryText, moodBefore, moodAfter, tags } = parsedBody.data;
+    const { entryText, moodBefore, moodAfter, tags, finalize } = parsedBody.data;
 
     // Prepare update data
     const updateData: {
@@ -143,8 +147,9 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
       tags?: string[];
     } = {};
     if (entryText !== undefined) {
-      updateData.entryText = entryText;
-      updateData.wordCount = entryText.trim().split(/\s+/).filter(Boolean).length;
+      const sanitized = sanitizeJournalHtml(entryText);
+      updateData.entryText = sanitized;
+      updateData.wordCount = countWords(sanitized);
     }
     if (moodBefore !== undefined) updateData.moodBefore = moodBefore;
     if (moodAfter !== undefined) updateData.moodAfter = moodAfter;
@@ -162,6 +167,39 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
       resourceId: entryId,
       status: "success",
     });
+
+    // If finalized (after autosave drafts), trigger reflection if permitted and none exists yet
+    if (
+      finalize &&
+      hasPermission(user.permissions, PERMISSIONS.RECEIVE_AI_REFLECTIONS) &&
+      isGeminiConfigured()
+    ) {
+      after(async () => {
+        try {
+          const existingCount = await prisma.aiReflection.count({ where: { entryId } });
+          if (existingCount > 0) return;
+
+          const pref = await prisma.userPreference.findUnique({ where: { userId } });
+          if (pref?.aiInvolvementLevel === "minimal" || pref?.enableReflectiveResponses === false) {
+            return;
+          }
+
+          const reflectionText = await generateReflection({
+            entryText: updatedEntry.entryText,
+            moodBefore: updatedEntry.moodBefore,
+            moodAfter: updatedEntry.moodAfter,
+            tags: updatedEntry.tags,
+          });
+          if (reflectionText) {
+            await prisma.aiReflection.create({
+              data: { entryId, userId, reflectionText, reflectionType: "post_entry" },
+            });
+          }
+        } catch (aiError) {
+          console.error("Background AI reflection generation failed:", aiError);
+        }
+      });
+    }
 
     return NextResponse.json({
       success: true,
@@ -181,7 +219,7 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
  * Deletes a single entry and audits the action. Related AI reflections are cascade deleted by DB configuration.
  */
 export async function DELETE(req: NextRequest, { params }: RouteParams) {
-  const authResult = await requireAuth();
+  const authResult = await requireAuth([PERMISSIONS.WRITE_ENTRY]);
   if ("error" in authResult) return authResult.error;
   const { user } = authResult;
   const userId = parseInt(user.id, 10);

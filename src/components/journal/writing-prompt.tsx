@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, RefreshCw, X, ChevronRight } from "lucide-react";
+import { Feather, RefreshCw, X, ChevronRight } from "lucide-react";
 
 interface WritingPromptProps {
   isVisible: boolean;
@@ -31,11 +31,49 @@ export function WritingPrompt({
     return [...STATIC_PROMPTS].sort(() => Math.random() - 0.5);
   });
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [aiPrompt, setAiPrompt] = useState<string | null>(null);
+  const [loadingAi, setLoadingAi] = useState(false);
 
-  const currentPrompt = prompts[currentIndex];
+  const fetchContextualPrompt = useCallback(async () => {
+    setLoadingAi(true);
+    try {
+      const res = await fetch("/api/ai/prompts");
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json?.success && json.data?.prompt) {
+        setAiPrompt(json.data.prompt);
+      }
+    } catch {
+      // Gracefully keep static prompt fallback
+    } finally {
+      setLoadingAi(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isVisible || aiPrompt) return;
+    let active = true;
+    fetch("/api/ai/prompts")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (active && json?.success && json.data?.prompt) {
+          setAiPrompt(json.data.prompt);
+        }
+      })
+      .catch(() => {
+        // Gracefully keep static prompt fallback
+      });
+    return () => {
+      active = false;
+    };
+  }, [isVisible, aiPrompt]);
+
+  const currentPrompt = aiPrompt || prompts[currentIndex];
 
   const handleShuffle = () => {
+    setAiPrompt(null);
     setCurrentIndex((prev) => (prev + 1) % prompts.length);
+    fetchContextualPrompt();
   };
 
   return (
@@ -48,19 +86,20 @@ export function WritingPrompt({
           transition={{ type: "spring", stiffness: 350, damping: 26 }}
           className="absolute bottom-4 left-4 right-4 bg-white/95 dark:bg-[#202020]/95 backdrop-blur-md p-4 rounded-2xl border border-[#EBE8E0] dark:border-neutral-800 shadow-[0_10px_30px_-5px_rgba(0,0,0,0.1)] z-40 select-none flex flex-col gap-3"
         >
-          {/* Header */}
-          <div className="flex items-center justify-between pb-1 border-b border-neutral-100 dark:border-neutral-800">
-            <div className="flex items-center gap-1.5 text-amber-500">
-              <Sparkles className="w-3.5 h-3.5 fill-current" />
-              <span className="text-[10px] font-semibold uppercase tracking-wider font-sans">
+          <div className="flex items-center justify-between pb-1 border-b border-border/60">
+            <div className="flex items-center gap-1.5 text-[#94602B] dark:text-[#E2B887]">
+              <Feather aria-hidden="true" className="w-3.5 h-3.5" />
+              <span className="text-[11px] font-semibold tracking-wide font-sans">
                 Writing Inspiration
               </span>
             </div>
             <button
+              type="button"
               onClick={onClose}
-              className="text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 transition-colors"
+              aria-label="Close writing prompt"
+              className="min-h-11 min-w-11 flex items-center justify-center -mr-2 text-muted-foreground hover:text-foreground transition-colors"
             >
-              <X className="w-4 h-4" />
+              <X aria-hidden="true" className="w-4 h-4" />
             </button>
           </div>
 
@@ -80,11 +119,13 @@ export function WritingPrompt({
               </button>
 
               <button
+                type="button"
                 onClick={handleShuffle}
-                className="p-2 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl transition-all"
-                title="Next prompt"
+                disabled={loadingAi}
+                aria-label="Next writing prompt"
+                className="min-h-11 min-w-11 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl transition-colors disabled:opacity-50"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
+                <RefreshCw aria-hidden="true" className={`w-4 h-4 ${loadingAi ? "animate-spin" : ""}`} />
               </button>
             </div>
           </div>

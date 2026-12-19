@@ -1,0 +1,168 @@
+import { format } from "date-fns";
+import { stripHtmlToText } from "@/lib/sanitize";
+import type { NarrativeStyle } from "@/types";
+
+export const MINDWEAVE_SYSTEM_PROMPT = `You are MindWeave, a compassionate, empathetic narrative writer helping someone on their healing journey.
+
+Core principles:
+- Empathetic, never clinical or diagnostic
+- Reflective, not prescriptive (do not tell them what to do)
+- Honor emotional complexity and hold space for heavy feelings
+- Never minimize pain or rush healing
+- Focus on the writer's own words, choices, and quiet resilience
+- Strictly avoid toxic positivity ("everything happens for a reason", "just be grateful", "look on the bright side")
+- Keep the tone warm, gentle, grounded, and deeply human
+- Never use em dashes`;
+
+export interface PromptEntryInput {
+  entryDate: Date | string;
+  entryText: string;
+  moodBefore?: string | null;
+  moodAfter?: string | null;
+  tags?: string[];
+}
+
+const STYLE_INSTRUCTIONS: Record<NarrativeStyle, string> = {
+  third_person:
+    "Write in warm literary third person (using 'they' or the writer's name sparingly so it feels like a gentle chronicle looking back on their week).",
+  letter:
+    "Write as a heartfelt, compassionate letter addressed directly to the writer (starting with 'Dear <Name>,' and closing warmly).",
+  chapter:
+    "Write as a short, evocative book chapter titled 'Chapter: ...' capturing the emotional arc of the week with lyrical clarity.",
+};
+
+export function buildWeeklyStoryPrompt(params: {
+  entries: PromptEntryInput[];
+  narrativeStyle: NarrativeStyle;
+  userName: string;
+}): string {
+  const { entries, narrativeStyle, userName } = params;
+
+  const formattedEntries = entries
+    .map((e) => {
+      const dateStr = format(new Date(e.entryDate), "EEEE, MMM d, yyyy");
+      const plain = stripHtmlToText(e.entryText);
+      const moods = [
+        e.moodBefore ? `before: ${e.moodBefore}` : null,
+        e.moodAfter ? `after: ${e.moodAfter}` : null,
+      ]
+        .filter(Boolean)
+        .join(", ");
+      const tags = e.tags?.length ? `Tags: ${e.tags.join(", ")}` : "";
+      return `[${dateStr}]${moods ? ` (Mood ${moods})` : ""}${tags ? ` | ${tags}` : ""}\n${plain}`;
+    })
+    .join("\n\n---\n\n");
+
+  return `Writer's name: ${userName}
+Style requirement: ${STYLE_INSTRUCTIONS[narrativeStyle]}
+
+Here are the writer's journal entries from this week:
+
+${formattedEntries}
+
+Transform these entries into a cohesive, comforting weekly narrative (roughly 350–550 words, broken into readable paragraphs).
+Also extract:
+- A poetic, grounded story title (4–8 words)
+- Emotional journey points for each day represented (mood must be one of: heavy, sad, okay, good, great)
+- 2 to 4 key emotional themes (short phrases, e.g., "Self-compassion", "Setting boundaries")
+- 1 to 3 direct, meaningful short quotes from the writer's own words
+- A short strength recognition sentence (1–2 sentences honoring what they carried or showed up for this week).`;
+}
+
+export function buildReflectionPrompt(params: {
+  entryText: string;
+  moodBefore?: string | null;
+  moodAfter?: string | null;
+  tags?: string[];
+  recentEntries?: string[];
+}): string {
+  const plainEntry = stripHtmlToText(params.entryText);
+  const contextBlock =
+    params.recentEntries && params.recentEntries.length > 0
+      ? `\n\nBrief context from recent entries:\n${params.recentEntries
+          .map((t, i) => `${i + 1}. ${stripHtmlToText(t).slice(0, 260)}`)
+          .join("\n")}`
+      : "";
+
+  return `Write a short, empathetic, trauma-informed reflection (70–130 words) in response to this journal entry.
+Validate the feelings present, notice any small moment of honesty or resilience, and end with one gentle, open-ended question the writer can sit with (no advice or fixing).
+
+Mood before writing: ${params.moodBefore || "Not recorded"}
+Mood after writing: ${params.moodAfter || "Not recorded"}
+Tags: ${params.tags?.join(", ") || "None"}
+
+Journal entry:
+"${plainEntry}"${contextBlock}`;
+}
+
+export function buildPatternAnalysisPrompt(params: {
+  entries: PromptEntryInput[];
+  existingInsightTitles: string[];
+}): string {
+  const formatted = params.entries
+    .map((e) => {
+      const dateStr = format(new Date(e.entryDate), "yyyy-MM-dd (EEE)");
+      return `[${dateStr}] moodBefore=${e.moodBefore ?? "-"} moodAfter=${e.moodAfter ?? "-"} tags=[${(e.tags ?? []).join(",")}]\n${stripHtmlToText(e.entryText).slice(0, 500)}`;
+    })
+    .join("\n\n");
+
+  return `Analyze the following journal entries to gently surface 2 to 4 meaningful emotional or behavioral patterns.
+Avoid repeating these existing insight titles: ${params.existingInsightTitles.join("; ") || "None"}.
+
+Entries:
+${formatted}
+
+Return grounded, warm, non-clinical insights across types:
+- trigger (situations/themes preceding heavier moods)
+- coping_mechanism (actions/habits correlated with mood relief)
+- mood_correlation (day-of-week, tag, or emotional shift trends)
+- writing_pattern (depth, frequency, or recurring language).
+
+Only report patterns actually supported by the entries. Include confidenceScore between 0.5 and 0.95.`;
+}
+
+export function buildWritingPromptContext(params: {
+  recentTags: string[];
+  recentMoods: string[];
+  journeyReason?: string | null;
+  timeOfDay: "morning" | "afternoon" | "evening" | "night";
+}): string {
+  return `Generate ONE gentle, open-ended journaling prompt (max 22 words, no quotes, no preamble).
+Context:
+- Time of day: ${params.timeOfDay}
+- Recent moods: ${params.recentMoods.join(", ") || "unknown"}
+- Recent themes/tags: ${params.recentTags.join(", ") || "none yet"}
+- What brought them to MindWeave: ${params.journeyReason || "general self-reflection"}
+
+Make it warm, grounded, safe, and reflective. Never clinical or toxic positivity. Do not use em dashes.`;
+}
+
+export function buildMonthlyReportPrompt(params: {
+  entries: PromptEntryInput[];
+  storyTitles: string[];
+  insightTitles: string[];
+  month: string;
+}): string {
+  const digest = params.entries
+    .slice(0, 40)
+    .map((e) => {
+      const dateStr = format(new Date(e.entryDate), "MMM d");
+      return `[${dateStr}] ${e.moodBefore ?? "-"}->${e.moodAfter ?? "-"} #${(e.tags ?? []).join(" #")}: ${stripHtmlToText(e.entryText).slice(0, 220)}`;
+    })
+    .join("\n");
+
+  return `Write a warm, personal monthly reflection letter for ${params.month}.
+Weekly story titles from this month: ${params.storyTitles.join("; ") || "None"}
+Previously spotted insights: ${params.insightTitles.join("; ") || "None"}
+
+Entries digest (${params.entries.length} total entries):
+${digest}
+
+Produce:
+- A warm narrative summary (2–3 concise paragraphs)
+- Top themes (3–6 short phrases)
+- Trigger patterns (0–4 gentle observations)
+- Coping strategies that helped (0–4 observations)
+- Growth areas / strengths noticed (2–4 observations)
+- Suggested writing prompts for next month (3 prompts).`;
+}

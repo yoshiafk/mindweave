@@ -19,7 +19,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
 
-        const email = credentials.email as string;
+        const email = (credentials.email as string).trim().toLowerCase();
         const password = credentials.password as string;
 
         // Find user with role and permissions
@@ -65,7 +65,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         // Extract permission names
         const permissions = user.role.permissions.map(
-          (rp: any) => rp.permission.name
+          (rp) => rp.permission.name
         );
 
         // Update last login

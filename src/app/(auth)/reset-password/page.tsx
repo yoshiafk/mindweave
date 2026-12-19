@@ -38,7 +38,7 @@ function ResetPasswordForm() {
     if (tokenParam) {
       setToken(tokenParam);
     } else {
-      toast.error("Invalid password reset link. No token found.");
+      toast.error("This reset link looks incomplete. Please request a new one.");
     }
   }, [searchParams]);
 
@@ -92,7 +92,7 @@ function ResetPasswordForm() {
 
   const onSubmit = async (data: ClientResetPasswordInput) => {
     if (!token) {
-      toast.error("Reset token is missing. Please use the link sent to your email.");
+      toast.error("This reset link is missing. Please open the link from your email.");
       return;
     }
 
@@ -110,7 +110,7 @@ function ResetPasswordForm() {
       const result = await response.json();
 
       if (!response.ok) {
-        toast.error(result.message || "Password reset failed. The token may be expired.");
+        toast.error(result.message || "This reset link may have expired. Please request a new one.");
         return;
       }
 
@@ -266,7 +266,7 @@ export default function ResetPasswordPage() {
     <Suspense fallback={
       <Card className="border-border/60 bg-card shadow-sm text-center py-12">
         <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-        <p className="text-muted-foreground mt-4 text-sm">Loading reset form...</p>
+        <p className="text-muted-foreground mt-4 text-sm">Opening password reset...</p>
       </Card>
     }>
       <ResetPasswordForm />

@@ -1,15 +1,7 @@
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
 
-// ================================================
-// Rate Limiting
-// ================================================
-// Uses local Docker Redis in development,
-// Upstash Redis (Vercel KV) in production.
-//
-// Falls back to in-memory limiting if Redis
-// is not configured (for quick local dev).
-// ================================================
+// Uses Upstash Redis REST API when configured; no-ops otherwise in local dev.
 
 function getRedis(): Redis | undefined {
   const url = process.env.KV_REST_API_URL;

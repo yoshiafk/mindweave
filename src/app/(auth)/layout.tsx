@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
+import { MindWeaveLogo } from "@/components/brand/mindweave-logo";
 
 export default function AuthLayout({
   children,
@@ -11,9 +12,9 @@ export default function AuthLayout({
       <div className="w-full max-w-md space-y-8 flex flex-col items-center">
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center space-y-2">
-          <Link href="/" className="group">
-            <h1 className="font-serif text-3xl font-semibold tracking-tight text-primary group-hover:opacity-80 transition-opacity">
-              {siteConfig.name}
+          <Link href="/" className="group inline-flex items-center min-h-11">
+            <h1>
+              <MindWeaveLogo size="lg" className="group-hover:opacity-85 transition-opacity" />
             </h1>
           </Link>
           <p className="text-sm text-muted-foreground font-sans max-w-xs">

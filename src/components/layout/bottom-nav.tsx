@@ -10,7 +10,10 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="h-16 border-t border-[#EBE8E0]/60 dark:border-neutral-800 bg-[#FBF9F4]/95 dark:bg-[#181818]/95 backdrop-blur-md flex items-center justify-around px-2 z-30 pb-safe-bottom md:mb-6">
+    <nav
+      aria-label="Primary navigation"
+      className="md:hidden sticky bottom-0 h-16 border-t border-[#EBE8E0]/60 dark:border-neutral-800 bg-[#FBF9F4]/95 dark:bg-[#181818]/95 backdrop-blur-md flex items-center justify-around px-2 z-30 pb-safe-bottom"
+    >
       {bottomNavItems.map((item) => {
         const Icon = item.icon;
         const isActive = pathname.startsWith(item.href);
@@ -19,22 +22,26 @@ export function BottomNav() {
           <Link
             key={item.href}
             href={item.href}
+            aria-current={isActive ? "page" : undefined}
             className={cn(
-              "flex flex-col items-center justify-center flex-1 h-full py-1 text-[11px] font-medium transition-all duration-300 relative group",
+              "flex flex-col items-center justify-center flex-1 min-h-11 h-full py-1 text-[11px] font-medium transition-colors relative group",
               isActive
                 ? "text-[#3E4F6E] dark:text-[#8FA1C4]"
-                : "text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:hover:text-neutral-300"
+                : "text-muted-foreground hover:text-foreground"
             )}
           >
-            {/* Active background indicator light */}
             {isActive && (
-              <span className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-0.5 bg-[#3E4F6E] dark:bg-[#8FA1C4] rounded-full" />
+              <span
+                aria-hidden="true"
+                className="absolute top-0 left-1/2 -translate-x-1/2 w-10 h-0.5 bg-[#3E4F6E] dark:bg-[#8FA1C4] rounded-full"
+              />
             )}
-            
+
             <Icon
+              aria-hidden="true"
               className={cn(
-                "w-5 h-5 mb-1 transition-transform duration-300",
-                isActive ? "scale-110 stroke-[2.2]" : "group-hover:scale-105 stroke-[1.8]"
+                "w-5 h-5 mb-1",
+                isActive ? "stroke-[2.2]" : "stroke-[1.8]"
               )}
             />
             <span>{item.label}</span>

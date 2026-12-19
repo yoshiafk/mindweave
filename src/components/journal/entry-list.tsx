@@ -7,6 +7,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { ArrowUpDown, Filter, ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
 import { MOODS, MOOD_CONFIG, JOURNAL_TAGS, type Mood, type JournalEntry } from "@/types";
+import { MoodIllustration } from "@/components/shared/mood-illustration";
 import { cn } from "@/lib/utils";
 
 export function EntryList() {
@@ -106,8 +107,8 @@ export function EntryList() {
                         : "bg-white/80 dark:bg-neutral-900/80 border-[#E4DFD5]/60 dark:border-neutral-700/40 text-neutral-600 dark:text-neutral-300"
                     )}
                   >
-                    <span>{config.emoji}</span>
-                    <span className="text-[10px]">{config.label}</span>
+                    <MoodIllustration mood={mood} size="xs" selected={active} />
+                    <span className="text-[11px]">{config.label}</span>
                   </button>
                 );
               })}
@@ -117,7 +118,7 @@ export function EntryList() {
           {/* Tag filter row */}
           <div className="flex flex-col gap-1.5">
             <span className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider font-sans">
-              Filter by Tag
+              Filter by Theme
             </span>
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
               {JOURNAL_TAGS.map((tag) => {
@@ -168,7 +169,7 @@ export function EntryList() {
       {isError && (
         <div className="text-center py-8">
           <p className="text-xs text-red-500 font-sans">
-            Unable to load journal history. Please try again.
+            Unable to load your entries right now. Please try again.
           </p>
           <Button
             onClick={() => refetch()}
@@ -190,7 +191,7 @@ export function EntryList() {
               ? "We couldn't find any entries matching those filters. Try adjusting them."
               : "Your journaling space is clear. Write down your thoughts, observations, or reflections today."
           }
-          actionText={isFiltered ? "Reset Filters" : undefined}
+          actionText={isFiltered ? "Show All Entries" : undefined}
           onAction={isFiltered ? clearFilters : undefined}
         />
       )}

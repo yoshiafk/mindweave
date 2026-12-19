@@ -56,6 +56,25 @@ export function EntryEditor({
   const createMutation = useCreateEntry();
   const updateMutation = useUpdateEntry();
 
+  // Stable refs for autosave interval so typing does not reset the timer loop
+  const entryIdRef = useRef<number | null>(initialEntryId);
+  const lastSavedContentRef = useRef<string>(initialContent);
+  const saveStatusRef = useRef<"draft" | "saving" | "saved" | "error">("draft");
+  const selectedTagsRef = useRef<string[]>(selectedTags);
+  const moodBeforeRef = useRef<Mood | null>(moodBefore);
+  const createMutateRef = useRef(createMutation.mutateAsync);
+  const updateMutateRef = useRef(updateMutation.mutateAsync);
+
+  useEffect(() => {
+    entryIdRef.current = entryId;
+    lastSavedContentRef.current = lastSavedContent;
+    saveStatusRef.current = saveStatus;
+    selectedTagsRef.current = selectedTags;
+    moodBeforeRef.current = moodBefore;
+    createMutateRef.current = createMutation.mutateAsync;
+    updateMutateRef.current = updateMutation.mutateAsync;
+  });
+
   // Prevent Tiptap Hydration mismatch
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -108,40 +127,43 @@ export function EntryEditor({
     };
   }, [editor, lastSavedContent]);
 
-  // 10-second Autosave Loop
+  // 10-second Autosave Loop (stable interval via refs)
   useEffect(() => {
     const interval = setInterval(async () => {
       if (!editor) return;
       const currentContent = editor.getHTML();
       const plainText = editor.getText().trim();
 
-      // Don't autosave if empty or content hasn't changed or is currently saving
-      if (!plainText || currentContent === lastSavedContent || saveStatus === "saving") {
+      if (!plainText || currentContent === lastSavedContentRef.current || saveStatusRef.current === "saving") {
         return;
       }
 
+      saveStatusRef.current = "saving";
       setSaveStatus("saving");
       try {
-        if (entryId) {
-          await updateMutation.mutateAsync({
-            id: entryId,
+        if (entryIdRef.current) {
+          await updateMutateRef.current({
+            id: entryIdRef.current,
             input: {
               entryText: currentContent,
-              tags: selectedTags,
-              moodBefore: moodBefore || undefined,
+              tags: selectedTagsRef.current,
+              moodBefore: moodBeforeRef.current || undefined,
+              finalize: false,
             },
           });
           setSaveStatus("saved");
           setLastSavedContent(currentContent);
           setLastSavedTime(new Date());
         } else {
-          const res = await createMutation.mutateAsync({
+          const res = await createMutateRef.current({
             entryDate,
             entryText: currentContent,
-            moodBefore: moodBefore || undefined,
-            tags: selectedTags,
+            moodBefore: moodBeforeRef.current || undefined,
+            tags: selectedTagsRef.current,
             isVoiceTranscription: false,
+            finalize: false,
           });
+          entryIdRef.current = res.data.id;
           setEntryId(res.data.id);
           setSaveStatus("saved");
           setLastSavedContent(currentContent);
@@ -154,7 +176,7 @@ export function EntryEditor({
     }, 10000); // 10 seconds
 
     return () => clearInterval(interval);
-  }, [editor, entryId, lastSavedContent, saveStatus, entryDate, moodBefore, selectedTags, createMutation, updateMutation]);
+  }, [editor, entryDate]);
 
   const handleSelectPrompt = (prompt: string) => {
     if (!editor) return;
@@ -185,6 +207,7 @@ export function EntryEditor({
             moodAfter: moodAfter || undefined,
             moodBefore: moodBefore || undefined,
             tags: selectedTags,
+            finalize: true,
           },
         });
       } else {
@@ -195,6 +218,7 @@ export function EntryEditor({
           moodAfter: moodAfter || undefined,
           tags: selectedTags,
           isVoiceTranscription: false,
+          finalize: true,
         });
         finalEntry = res.data;
       }
@@ -213,7 +237,7 @@ export function EntryEditor({
       if (!lastSavedTime) return "Saved just now";
       return `Saved at ${format(lastSavedTime, "HH:mm")}`;
     }
-    if (saveStatus === "error") return "Save failed";
+    if (saveStatus === "error") return "Couldn't save";
     return "Draft";
   };
 
@@ -241,25 +265,27 @@ export function EntryEditor({
         <div className="flex items-center gap-2">
           {!isFullScreen && (
             <button
+              type="button"
               onClick={onBack}
-              className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition-all text-neutral-500 hover:text-neutral-700"
+              aria-label="Back to journal"
+              className="min-h-11 min-w-11 flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition-colors text-muted-foreground hover:text-foreground -ml-2"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft aria-hidden="true" className="w-4 h-4" />
             </button>
           )}
-          <span className="text-[10px] font-sans font-medium text-neutral-400 dark:text-neutral-500 bg-[#F2EFE9]/40 dark:bg-neutral-800/40 px-2 py-0.5 rounded-full select-none">
+          <span className="text-[11px] font-sans font-medium text-muted-foreground bg-[#F2EFE9]/60 dark:bg-neutral-800/60 px-2.5 py-0.5 rounded-md">
             {getStatusText()}
           </span>
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Focus Mode button */}
           <button
+            type="button"
             onClick={() => setIsFullScreen(!isFullScreen)}
-            className="p-1.5 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition-all text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-200"
-            title={isFullScreen ? "Exit focus mode" : "Immersive focus mode"}
+            className="min-h-11 min-w-11 flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition-colors text-muted-foreground hover:text-foreground"
+            aria-label={isFullScreen ? "Exit focus mode" : "Enter focus mode"}
           >
-            {isFullScreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+            {isFullScreen ? <Minimize2 aria-hidden="true" className="w-4 h-4" /> : <Maximize2 aria-hidden="true" className="w-4 h-4" />}
           </button>
 
           <Button
@@ -273,8 +299,7 @@ export function EntryEditor({
         </div>
       </div>
 
-      {/* Editor Body */}
-      <div className="flex-1 flex flex-col relative py-2">
+      <div className="flex-1 flex flex-col relative py-2 rounded-xl focus-within:ring-2 focus-within:ring-ring/50 px-1">
         <EditorContent editor={editor} className="flex-1" />
 
         {/* 30s Idle Writing Prompt drawer */}
@@ -302,10 +327,10 @@ export function EntryEditor({
 
               <div className="text-center flex flex-col gap-1.5">
                 <h3 className="text-lg font-bold font-serif text-[#3E4F6E] dark:text-[#8FA1C4]">
-                  Post-Writing Check-in
+                  Before you close
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-[280px] leading-relaxed font-sans">
-                  You wrote a beautiful entry. Now that you&apos;ve put your thoughts down, how do you feel?
+                  Now that you&apos;ve put your thoughts on the page, how are you feeling?
                 </p>
               </div>
 
@@ -313,7 +338,7 @@ export function EntryEditor({
               <MoodSelector
                 value={moodAfter}
                 onChange={setMoodAfter}
-                label="Selected Mood After Writing"
+                label="How do you feel now?"
               />
 
               <div className="flex w-full gap-3 mt-2">
@@ -335,7 +360,7 @@ export function EntryEditor({
                   ) : (
                     <Check className="w-3.5 h-3.5" />
                   )}
-                  Save & Complete
+                  Save Entry
                 </Button>
               </div>
             </motion.div>

@@ -1,13 +1,17 @@
 # ================================================
-# MindWeave — Local Development Docker Compose
+# MindWeave — Full-Stack Docker Compose
 # ================================================
-# Provides PostgreSQL and Redis for local dev.
-# The Next.js app runs natively (npm run dev).
+# Services:
+#   - postgres  (PostgreSQL 17, host port 5433)
+#   - redis     (Redis 7, host port 6380)
+#   - migrate   (One-shot Prisma migrate deploy + seed)
+#   - app       (MindWeave Next.js production server, port 3000)
 #
 # Usage:
-#   docker compose up -d        # Start services
-#   docker compose down         # Stop services
-#   docker compose down -v      # Stop + delete data
+#   docker compose up -d --build   # Build & start full stack
+#   docker compose logs -f app     # Tail app logs
+#   docker compose down            # Stop services
+#   docker compose down -v         # Stop + delete data volumes
 # ================================================
 
 services:
@@ -42,6 +46,55 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  migrate:
+    container_name: mindweave-migrate
+    build:
+      context: .
+      target: migrator
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      DATABASE_URL: postgresql://mindweave:mindweave_local@postgres:5432/mindweave
+      DIRECT_URL: postgresql://mindweave:mindweave_local@postgres:5432/mindweave
+
+  app:
+    container_name: mindweave-app
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      DATABASE_URL: postgresql://mindweave:mindweave_local@postgres:5432/mindweave
+      DIRECT_URL: postgresql://mindweave:mindweave_local@postgres:5432/mindweave
+      KV_URL: redis://redis:6379
+      NEXTAUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      HOSTNAME: 0.0.0.0
+      PORT: "3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
 volumes:
   postgres_data:

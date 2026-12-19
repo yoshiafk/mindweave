@@ -4,14 +4,22 @@ import { Resend } from "resend";
 import prisma from "@/lib/prisma";
 import { forgotPasswordSchema } from "@/lib/validators/auth";
 import { logAudit } from "@/lib/audit";
+import { checkLoginRateLimit } from "@/lib/rate-limit";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
 export async function POST(req: Request) {
   try {
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+    const rl = await checkLoginRateLimit(`forgot:${ip}`);
+    if (rl && !rl.success) {
+      return NextResponse.json(
+        { success: false, message: "Too many requests. Please try again later." },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json();
-    
-    // 1. Validate inputs
     const result = forgotPasswordSchema.safeParse(body);
     if (!result.success) {
       return NextResponse.json(
@@ -23,12 +31,11 @@ export async function POST(req: Request) {
     const { email } = result.data;
     const lowerEmail = email.toLowerCase();
 
-    // 2. Find user
     const user = await prisma.user.findUnique({
       where: { email: lowerEmail },
     });
 
-    // 3. Security: if user does not exist, return success to prevent harvesting
+    // Return success for unknown emails to prevent account enumeration.
     if (!user) {
       // Still log a audit event indicating an attempt for non-existent email, but keep it secure
       await logAudit({
@@ -44,11 +51,9 @@ export async function POST(req: Request) {
       });
     }
 
-    // 4. Generate token and expiry (1 hour)
     const token = nanoid(32);
-    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
 
-    // 5. Update user with reset details
     await prisma.user.update({
       where: { id: user.id },
       data: {
@@ -57,7 +62,6 @@ export async function POST(req: Request) {
       },
     });
 
-    // 6. Send the email or log it
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
     const resetLink = `${appUrl}/reset-password?token=${token}`;
 
@@ -87,7 +91,6 @@ export async function POST(req: Request) {
       console.log("========================================================\n");
     }
 
-    // 7. Log success audit event
     await logAudit({
       userId: user.id,
       action: "forgot_password_request",

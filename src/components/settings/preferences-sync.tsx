@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useTheme } from "next-themes";
 import { usePreferences } from "@/hooks/use-preferences";
 
@@ -10,6 +10,7 @@ import { usePreferences } from "@/hooks/use-preferences";
 export function PreferencesSync() {
   const { data: prefs } = usePreferences();
   const { setTheme } = useTheme();
+  const lastSyncedTheme = useRef<string | null>(null);
 
   useEffect(() => {
     if (!prefs) return;
@@ -17,7 +18,8 @@ export function PreferencesSync() {
   }, [prefs]);
 
   useEffect(() => {
-    if (!prefs?.theme) return;
+    if (!prefs?.theme || prefs.theme === lastSyncedTheme.current) return;
+    lastSyncedTheme.current = prefs.theme;
     setTheme(prefs.theme);
   }, [prefs?.theme, setTheme]);
 

@@ -75,23 +75,29 @@ export async function POST(req: Request) {
     const endDate = new Date(startDate);
     endDate.setUTCDate(endDate.getUTCDate() + 6);
 
-    const entries = await prisma.journalEntry.findMany({
-      where: {
-        userId,
-        entryDate: {
-          gte: startDate,
-          lte: endDate,
+    const [entries, pref] = await Promise.all([
+      prisma.journalEntry.findMany({
+        where: {
+          userId,
+          entryDate: {
+            gte: startDate,
+            lte: endDate,
+          },
         },
-      },
-      orderBy: { entryDate: "asc" },
-      select: {
-        entryDate: true,
-        entryText: true,
-        moodBefore: true,
-        moodAfter: true,
-        tags: true,
-      },
-    });
+        orderBy: { entryDate: "asc" },
+        select: {
+          entryDate: true,
+          entryText: true,
+          moodBefore: true,
+          moodAfter: true,
+          tags: true,
+        },
+      }),
+      prisma.userPreference.findUnique({
+        where: { userId },
+        select: { preferredLanguage: true },
+      }),
+    ]);
 
     if (entries.length < 2) {
       return NextResponse.json(
@@ -108,6 +114,7 @@ export async function POST(req: Request) {
       entries,
       narrativeStyle,
       userName: user.name || "Friend",
+      preferredLanguage: pref?.preferredLanguage,
     });
 
     const story = await prisma.weeklyStory.create({

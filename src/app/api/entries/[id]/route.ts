@@ -189,6 +189,7 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
             moodBefore: updatedEntry.moodBefore,
             moodAfter: updatedEntry.moodAfter,
             tags: updatedEntry.tags,
+            preferredLanguage: pref?.preferredLanguage,
           });
           if (reflectionText) {
             await prisma.aiReflection.create({

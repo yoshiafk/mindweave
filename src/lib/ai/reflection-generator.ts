@@ -1,4 +1,5 @@
 import { AI_CONFIG, generateAiText } from "@/lib/ai/client";
+import { resolveAiLanguage } from "@/lib/ai/language";
 import { buildReflectionPrompt, MINDWEAVE_SYSTEM_PROMPT } from "@/lib/ai/prompts";
 
 export async function generateReflection(params: {
@@ -7,8 +8,13 @@ export async function generateReflection(params: {
   moodAfter?: string | null;
   tags?: string[];
   recentEntries?: string[];
+  preferredLanguage?: string | null;
 }): Promise<string> {
-  const prompt = buildReflectionPrompt(params);
+  const language = resolveAiLanguage(params.preferredLanguage, [
+    params.entryText,
+    ...(params.recentEntries ?? []),
+  ]);
+  const prompt = buildReflectionPrompt({ ...params, language });
 
   return generateAiText({
     prompt,

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AI_CONFIG, generateAiJson } from "@/lib/ai/client";
+import { resolveAiLanguage } from "@/lib/ai/language";
 import {
   buildWeeklyStoryPrompt,
   MINDWEAVE_SYSTEM_PROMPT,
@@ -55,13 +56,18 @@ export async function generateWeeklyStory(params: {
   entries: PromptEntryInput[];
   narrativeStyle: NarrativeStyle;
   userName: string;
+  preferredLanguage?: string | null;
 }): Promise<GeneratedWeeklyStory> {
   if (params.entries.length < 2) {
     throw new Error("At least 2 journal entries are required to generate a weekly story.");
   }
 
   const start = Date.now();
-  const prompt = buildWeeklyStoryPrompt(params);
+  const language = resolveAiLanguage(
+    params.preferredLanguage,
+    params.entries.map((e) => e.entryText)
+  );
+  const prompt = buildWeeklyStoryPrompt({ ...params, language });
 
   const output = await generateAiJson({
     prompt,

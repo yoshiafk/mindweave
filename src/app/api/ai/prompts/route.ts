@@ -1,23 +1,19 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-helpers";
 import { AI_CONFIG, generateAiText, isGeminiConfigured } from "@/lib/ai/client";
+import {
+  STATIC_PROMPTS_EN,
+  STATIC_PROMPTS_ID,
+  resolveAiLanguage,
+  type ResolvedAiLanguage,
+} from "@/lib/ai/language";
 import { buildWritingPromptContext, MINDWEAVE_SYSTEM_PROMPT } from "@/lib/ai/prompts";
 import { checkApiRateLimit } from "@/lib/rate-limit";
 
-const STATIC_PROMPTS = [
-  "What is one small thing that felt gentle or steady today?",
-  "How does your body feel right now, from your shoulders to your breath?",
-  "What are you carrying today that you wish someone would quietly acknowledge?",
-  "If your current mood were weather, what would the sky look like?",
-  "What boundary helped you protect your peace recently?",
-  "What would you tell yourself from a month ago if you could sit beside them?",
-  "Describe a place, real or imagined, where your shoulders drop a little.",
-  "What are you holding onto that you could set down just for tonight?",
-];
-
-function getRandomStatic() {
-  return STATIC_PROMPTS[Math.floor(Math.random() * STATIC_PROMPTS.length)];
+function getRandomStatic(lang: ResolvedAiLanguage) {
+  const pool = lang === "id" ? STATIC_PROMPTS_ID : STATIC_PROMPTS_EN;
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function getTimeOfDay(): "morning" | "afternoon" | "evening" | "night" {
@@ -28,44 +24,61 @@ function getTimeOfDay(): "morning" | "afternoon" | "evening" | "night" {
   return "night";
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const authResult = await requireAuth();
   if ("error" in authResult) return authResult.error;
   const userId = parseInt(authResult.user.id, 10);
 
-  if (!isGeminiConfigured()) {
-    return NextResponse.json({
-      success: true,
-      data: { prompt: getRandomStatic(), source: "static" },
-    });
-  }
-
-  const rl = await checkApiRateLimit(`prompts:${userId}`);
-  if (rl && !rl.success) {
-    return NextResponse.json({
-      success: true,
-      data: { prompt: getRandomStatic(), source: "static" },
-    });
-  }
+  const { searchParams } = new URL(req.url);
+  const langParam = searchParams.get("lang");
+  const explicitLang =
+    langParam === "id" || langParam === "en" || langParam === "auto"
+      ? langParam
+      : null;
 
   try {
     const [dbUser, recentEntries] = await Promise.all([
       prisma.user.findUnique({
         where: { id: userId },
-        select: { journeyReason: true, preferences: { select: { enableWritingPrompts: true } } },
+        select: {
+          journeyReason: true,
+          preferences: {
+            select: {
+              enableWritingPrompts: true,
+              preferredLanguage: true,
+            },
+          },
+        },
       }),
       prisma.journalEntry.findMany({
         where: { userId },
         orderBy: { entryDate: "desc" },
         take: 5,
-        select: { tags: true, moodBefore: true, moodAfter: true },
+        select: { entryText: true, tags: true, moodBefore: true, moodAfter: true },
       }),
     ]);
 
-    if (dbUser?.preferences?.enableWritingPrompts === false) {
+    const effectivePref = explicitLang ?? dbUser?.preferences?.preferredLanguage ?? "auto";
+    const resolvedLang = resolveAiLanguage(
+      effectivePref,
+      recentEntries.slice(0, 3).map((e) => e.entryText)
+    );
+
+    if (
+      !isGeminiConfigured() ||
+      dbUser?.preferences?.enableWritingPrompts === false
+    ) {
       return NextResponse.json({
         success: true,
-        data: { prompt: getRandomStatic(), source: "static" },
+        data: { prompt: getRandomStatic(resolvedLang), source: "static", language: resolvedLang },
+      });
+    }
+
+    const rl = await checkApiRateLimit(`prompts:${userId}`);
+    if (rl && !rl.success) {
+      return NextResponse.json({
+        success: true,
+        data: { prompt: getRandomStatic(resolvedLang), source: "static", language: resolvedLang },
       });
     }
 
@@ -83,6 +96,7 @@ export async function GET() {
       recentMoods,
       journeyReason: dbUser?.journeyReason,
       timeOfDay: getTimeOfDay(),
+      language: resolvedLang,
     });
 
     const rawPrompt = await generateAiText({
@@ -96,15 +110,17 @@ export async function GET() {
     return NextResponse.json({
       success: true,
       data: {
-        prompt: generated || getRandomStatic(),
+        prompt: generated || getRandomStatic(resolvedLang),
         source: generated ? "ai" : "static",
+        language: resolvedLang,
       },
     });
   } catch (error) {
     console.error("GET /api/ai/prompts fallback:", error);
+    const fallbackLang: ResolvedAiLanguage = explicitLang === "id" ? "id" : "en";
     return NextResponse.json({
       success: true,
-      data: { prompt: getRandomStatic(), source: "static" },
+      data: { prompt: getRandomStatic(fallbackLang), source: "static", language: fallbackLang },
     });
   }
 }

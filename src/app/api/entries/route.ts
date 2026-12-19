@@ -220,6 +220,7 @@ export async function POST(req: NextRequest) {
             moodAfter,
             tags,
             recentEntries: recent.map((r) => r.entryText),
+            preferredLanguage: pref?.preferredLanguage,
           });
 
           if (reflectionText) {

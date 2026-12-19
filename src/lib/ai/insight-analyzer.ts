@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AI_CONFIG, generateAiJson } from "@/lib/ai/client";
+import { resolveAiLanguage } from "@/lib/ai/language";
 import {
   buildPatternAnalysisPrompt,
   MINDWEAVE_SYSTEM_PROMPT,
@@ -63,8 +64,13 @@ export type GeneratedInsight = z.infer<typeof insightOutputSchema>["insights"][n
 export async function analyzePatterns(params: {
   entries: PromptEntryInput[];
   existingInsightTitles: string[];
+  preferredLanguage?: string | null;
 }): Promise<{ insights: GeneratedInsight[] }> {
-  const prompt = buildPatternAnalysisPrompt(params);
+  const language = resolveAiLanguage(
+    params.preferredLanguage,
+    params.entries.map((e) => e.entryText)
+  );
+  const prompt = buildPatternAnalysisPrompt({ ...params, language });
 
   return generateAiJson({
     prompt,

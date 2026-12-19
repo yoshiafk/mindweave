@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { AI_CONFIG, generateAiJson } from "@/lib/ai/client";
+import { resolveAiLanguage } from "@/lib/ai/language";
 import {
   buildMonthlyReportPrompt,
   MINDWEAVE_SYSTEM_PROMPT,
@@ -53,6 +54,7 @@ export async function generateMonthlyReport(params: {
   storyTitles: string[];
   insightTitles: string[];
   month: string;
+  preferredLanguage?: string | null;
 }): Promise<MonthlyReportResult> {
   const totalEntries = params.entries.length;
   const totalWords = params.entries.reduce((s, e) => s + (e.wordCount ?? 0), 0);
@@ -64,7 +66,11 @@ export async function generateMonthlyReport(params: {
       ? Number((scoredMoods.reduce((a, b) => a + b, 0) / scoredMoods.length).toFixed(2))
       : null;
 
-  const prompt = buildMonthlyReportPrompt(params);
+  const language = resolveAiLanguage(
+    params.preferredLanguage,
+    params.entries.map((e) => e.entryText)
+  );
+  const prompt = buildMonthlyReportPrompt({ ...params, language });
 
   const output = await generateAiJson({
     prompt,

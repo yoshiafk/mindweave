@@ -4,6 +4,7 @@ import { DesktopSidebar } from "@/components/layout/desktop-sidebar";
 import { AppHeader } from "@/components/layout/app-header";
 import { BottomNav } from "@/components/layout/bottom-nav";
 import { PreferencesSync } from "@/components/settings/preferences-sync";
+import { EmailVerificationBanner } from "@/components/layout/email-verification-banner";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -19,6 +20,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
       <DesktopSidebar />
       <div className="flex-1 flex flex-col min-w-0 min-h-dvh">
         <AppHeader />
+        <EmailVerificationBanner />
         <main
           id="main-content"
           tabIndex={-1}

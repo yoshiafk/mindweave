@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockPrisma, mockLogAudit } = vi.hoisted(() => ({
+const { mockPrisma, mockLogAudit, mockSendPremiumThankYouEmail } = vi.hoisted(() => ({
   mockPrisma: {
     subscription: {
       findFirst: vi.fn(),
@@ -14,13 +14,18 @@ const { mockPrisma, mockLogAudit } = vi.hoisted(() => ({
     role: {
       findUnique: vi.fn(),
     },
+    auditLog: {
+      findFirst: vi.fn(),
+    },
     $transaction: vi.fn(async (ops: unknown[]) => ops),
   },
   mockLogAudit: vi.fn(),
+  mockSendPremiumThankYouEmail: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({ default: mockPrisma }));
 vi.mock("@/lib/audit", () => ({ logAudit: mockLogAudit }));
+vi.mock("@/lib/email", () => ({ sendPremiumThankYouEmail: mockSendPremiumThankYouEmail }));
 
 import {
   applyPolarSubscription,
@@ -72,10 +77,16 @@ describe("applyPolarSubscription", () => {
     vi.clearAllMocks();
     mockPrisma.role.findUnique.mockResolvedValue({ id: 2, name: "premium_user" });
     mockPrisma.subscription.findUnique.mockResolvedValue({ subscriptionTier: "free" });
+    mockPrisma.auditLog.findFirst.mockResolvedValue(null);
   });
 
-  it("promotes a free user to premium and logs an audit event", async () => {
-    mockPrisma.user.findUnique.mockResolvedValue({ id: 2, role: { name: "user" } });
+  it("promotes a free user to premium, logs an audit event, and sends thank-you email once", async () => {
+    mockPrisma.user.findUnique.mockResolvedValue({
+      id: 2,
+      email: "reader@example.com",
+      name: "Reader",
+      role: { name: "user" },
+    });
 
     const sub = normalizePolarSubscription({
       id: "sub_1",
@@ -99,6 +110,37 @@ describe("applyPolarSubscription", () => {
     expect(mockLogAudit).toHaveBeenCalledWith(
       expect.objectContaining({ userId: 2, action: "subscription_upgraded" })
     );
+    expect(mockSendPremiumThankYouEmail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: "reader@example.com",
+        name: "Reader",
+        billingCycle: "annual",
+      })
+    );
+  });
+
+  it("does not double-send thank-you email when already sent recently or already premium", async () => {
+    mockPrisma.user.findUnique.mockResolvedValue({
+      id: 2,
+      email: "reader@example.com",
+      name: "Reader",
+      role: { name: "premium_user" },
+    });
+    mockPrisma.auditLog.findFirst.mockResolvedValue({ id: 99 });
+
+    const sub = normalizePolarSubscription({
+      id: "sub_1",
+      status: "active",
+      metadata: { userId: "2", billingCycle: "monthly" },
+    });
+
+    await applyPolarSubscription(sub);
+    expect(mockSendPremiumThankYouEmail).not.toHaveBeenCalled();
+
+    mockPrisma.auditLog.findFirst.mockResolvedValue(null);
+    mockPrisma.subscription.findUnique.mockResolvedValue({ subscriptionTier: "premium" });
+    await applyPolarSubscription(sub);
+    expect(mockSendPremiumThankYouEmail).not.toHaveBeenCalled();
   });
 
   it("never downgrades a master user role", async () => {

@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { isGeminiConfigured } from "@/lib/ai/client";
 import { generateWeeklyStory } from "@/lib/ai/story-generator";
 import { timingSafeBearerCheck } from "@/lib/security";
+import { sendWeeklyStoryReadyEmail } from "@/lib/email";
 import type { NarrativeStyle } from "@/types";
 
 export async function GET(req: Request) {
@@ -33,8 +34,15 @@ export async function GET(req: Request) {
       },
       select: {
         id: true,
+        email: true,
         name: true,
-        preferences: { select: { narrativeStylePreference: true } },
+        isVerified: true,
+        preferences: {
+          select: {
+            narrativeStylePreference: true,
+            notificationWeeklyStory: true,
+          },
+        },
         entries: {
           where: { entryDate: { gte: startDate, lte: endDate } },
           orderBy: { entryDate: "asc" },
@@ -50,6 +58,7 @@ export async function GET(req: Request) {
     });
 
     let generatedCount = 0;
+    let emailedCount = 0;
     for (const user of users) {
       if (user.entries.length < 2) continue;
 
@@ -66,7 +75,7 @@ export async function GET(req: Request) {
           userName: user.name,
         });
 
-        await prisma.weeklyStory.create({
+        const createdStory = await prisma.weeklyStory.create({
           data: {
             userId: user.id,
             weekStartDate: startDate,
@@ -83,12 +92,26 @@ export async function GET(req: Request) {
           },
         });
         generatedCount++;
+
+        if (user.isVerified && user.preferences?.notificationWeeklyStory !== false) {
+          try {
+            const mailResult = await sendWeeklyStoryReadyEmail({
+              to: user.email,
+              name: user.name,
+              storyId: createdStory.id,
+              storyTitle: createdStory.storyTitle || "Your Weekly Story",
+            });
+            if (mailResult.sent) emailedCount++;
+          } catch (mailErr) {
+            console.error(`Weekly story email failed for user ${user.id}:`, mailErr);
+          }
+        }
       } catch (err) {
         console.error(`Cron story generation failed for user ${user.id}:`, err);
       }
     }
 
-    return NextResponse.json({ success: true, generatedCount });
+    return NextResponse.json({ success: true, generatedCount, emailedCount });
   } catch (error) {
     console.error("Weekly stories cron failed:", error);
     return NextResponse.json({ success: false, message: "Cron failed" }, { status: 500 });

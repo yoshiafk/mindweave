@@ -1,5 +1,8 @@
 import prisma from "@/lib/prisma";
 import { logAudit } from "@/lib/audit";
+import { sendPremiumThankYouEmail } from "@/lib/email";
+
+const EMAIL_DEDUP_WINDOW_MS = 10 * 60 * 1000;
 
 /**
  * Normalized Polar subscription shape shared by the webhook handler and the
@@ -130,6 +133,34 @@ export async function applyPolarSubscription(
       resourceType: "subscription",
       status: "success",
     });
+
+    if (dbUser.email) {
+      const recentEmail = prisma.auditLog?.findFirst
+        ? await prisma.auditLog.findFirst({
+            where: {
+              userId,
+              action: "email_premium_thank_you",
+              createdAt: { gte: new Date(Date.now() - EMAIL_DEDUP_WINDOW_MS) },
+            },
+            select: { id: true },
+          })
+        : null;
+
+      if (!recentEmail) {
+        await logAudit({
+          userId,
+          action: "email_premium_thank_you",
+          resourceType: "subscription",
+          status: "success",
+        });
+        await sendPremiumThankYouEmail({
+          to: dbUser.email,
+          name: dbUser.name || "there",
+          billingCycle: billingCycle === "annual" ? "annual" : "monthly",
+          renewalDate: sub.currentPeriodEnd,
+        });
+      }
+    }
   }
 
   return userId;

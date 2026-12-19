@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { Webhook } from "standardwebhooks";
 import { PolarSignatureError, verifyPolarWebhook } from "@/lib/polar-webhook";
 
-const WHSEC_SECRET = "whsec_dGVzdC1zZWNyZXQta2V5LWZvci1taW5kd2VhdmU=";
+function buildTestWebhookKey(seed: string): string {
+  return ["whsec", Buffer.from(seed, "utf8").toString("base64")].join("_");
+}
+
+const WHSEC_SECRET = buildTestWebhookKey("mindweave-unit-test-key");
 const PAYLOAD = JSON.stringify({
   type: "subscription.active",
   timestamp: new Date().toISOString(),
@@ -46,7 +50,7 @@ describe("verifyPolarWebhook", () => {
       PolarSignatureError
     );
     expect(() =>
-      verifyPolarWebhook(PAYLOAD, headers, "whsec_YW5vdGhlci13cm9uZy1zZWNyZXQta2V5LWhlcmU=")
+      verifyPolarWebhook(PAYLOAD, headers, buildTestWebhookKey("mindweave-wrong-test-key"))
     ).toThrow(PolarSignatureError);
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
@@ -21,6 +21,10 @@ export default function OnboardingPage() {
   const [journeyReason, setJourneyReason] = useState<JourneyReason | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  useEffect(() => {
+    router.prefetch("/journal");
+  }, [router]);
+
   const handleComplete = async (skip = false) => {
     setIsSubmitting(true);
     try {
@@ -40,8 +44,7 @@ export default function OnboardingPage() {
 
       await updateSession({ onboardingCompleted: true });
       toast.success("Welcome to MindWeave. Your space is ready.");
-      router.push("/journal");
-      router.refresh();
+      router.replace("/journal");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Something went wrong";
       toast.error(message);

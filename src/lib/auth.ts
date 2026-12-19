@@ -68,19 +68,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           (rp) => rp.permission.name
         );
 
-        // Update last login
-        await prisma.user.update({
-          where: { id: user.id },
-          data: { lastLogin: new Date() },
-        });
-
-        await logAudit({
-          userId: user.id,
-          action: "login",
-          resourceType: "user",
-          resourceId: user.id,
-          status: "success",
-        });
+        // Update last login and write audit log in parallel
+        await Promise.all([
+          prisma.user.update({
+            where: { id: user.id },
+            data: { lastLogin: new Date() },
+          }),
+          logAudit({
+            userId: user.id,
+            action: "login",
+            resourceType: "user",
+            resourceId: user.id,
+            status: "success",
+          }),
+        ]);
 
         return {
           id: String(user.id),

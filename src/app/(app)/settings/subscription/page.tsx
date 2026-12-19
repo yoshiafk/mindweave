@@ -1,33 +1,60 @@
 "use client";
 
-import React, { Suspense, useEffect } from "react";
+import React, { Suspense, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { SubscriptionCard } from "@/components/settings/subscription-card";
 
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
 function SubscriptionSuccessWatcher() {
   const params = useSearchParams();
   const { updateSession } = useAuth();
+  const queryClient = useQueryClient();
+  const handled = useRef(false);
+  const returnedFromCheckout = params.get("success") === "true";
 
   useEffect(() => {
-    if (params.get("success") === "true") {
-      toast.success("MindWeave Premium is now active on your account.");
-      fetch("/api/subscriptions")
-        .then((r) => r.json())
-        .then((json) => {
-          if (json?.success && json.data?.tier) {
-            updateSession({
+    if (!returnedFromCheckout || handled.current) return;
+    handled.current = true;
+
+    const confirmMembership = async () => {
+      const loadingId = toast.loading("Confirming your membership...");
+
+      for (let attempt = 0; attempt < 6; attempt++) {
+        try {
+          await fetch("/api/subscriptions/sync", { method: "POST" });
+          const res = await fetch("/api/subscriptions");
+          const json = await res.json();
+
+          if (json?.success && (json.data?.tier === "premium" || json.data?.tier === "master")) {
+            await updateSession({
               subscriptionTier: json.data.tier,
               permissions: json.data.permissions,
             });
+            await queryClient.invalidateQueries({ queryKey: ["subscription"] });
+            toast.success("MindWeave Premium is now active on your account.", { id: loadingId });
+            window.history.replaceState(null, "", "/settings/subscription");
+            return;
           }
-        })
-        .catch(() => {});
-    }
-  }, [params, updateSession]);
+        } catch {
+          // Retry on transient network errors.
+        }
+        await wait(2000);
+      }
+
+      toast.info(
+        "Your payment went through. Your membership is still being confirmed, so check back in a minute.",
+        { id: loadingId, duration: 8000 }
+      );
+    };
+
+    void confirmMembership();
+  }, [returnedFromCheckout, updateSession, queryClient]);
 
   return null;
 }

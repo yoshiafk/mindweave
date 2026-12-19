@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { encode } from "next-auth/jwt";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { registerSchema } from "@/lib/validators/auth";
@@ -26,9 +27,24 @@ export async function POST(req: Request) {
     }
 
     const { email, password, name } = result.data;
-    const existingUser = await prisma.user.findUnique({
-      where: { email: email.toLowerCase() },
-    });
+    const normalizedEmail = email.toLowerCase();
+
+    const [existingUser, userRole] = await Promise.all([
+      prisma.user.findUnique({
+        where: { email: normalizedEmail },
+        select: { id: true },
+      }),
+      prisma.role.findUnique({
+        where: { name: "user" },
+        include: {
+          permissions: {
+            include: {
+              permission: { select: { name: true } },
+            },
+          },
+        },
+      }),
+    ]);
 
     if (existingUser) {
       return NextResponse.json(
@@ -36,10 +52,6 @@ export async function POST(req: Request) {
         { status: 400 }
       );
     }
-
-    const userRole = await prisma.role.findUnique({
-      where: { name: "user" },
-    });
 
     if (!userRole) {
       console.error("Default 'user' role not found in the database. Ensure db:seed has run.");
@@ -49,10 +61,10 @@ export async function POST(req: Request) {
       );
     }
 
-    const hashedPassword = await bcrypt.hash(password, 12);
+    const hashedPassword = await bcrypt.hash(password, 10);
     const user = await prisma.user.create({
       data: {
-        email: email.toLowerCase(),
+        email: normalizedEmail,
         name,
         passwordHash: hashedPassword,
         roleId: userRole.id,
@@ -60,6 +72,7 @@ export async function POST(req: Request) {
         isActive: true,
         isVerified: false,
         onboardingCompleted: false,
+        lastLogin: new Date(),
         preferences: {
           create: {
             aiInvolvementLevel: "moderate",
@@ -85,18 +98,61 @@ export async function POST(req: Request) {
       },
     });
 
-    await logAudit({
-      userId: user.id,
-      action: "register",
-      resourceType: "user",
-      resourceId: user.id,
-      status: "success",
+    // Defer audit logging so the HTTP response and redirect happen immediately.
+    after(async () => {
+      await logAudit({
+        userId: user.id,
+        action: "register",
+        resourceType: "user",
+        resourceId: user.id,
+        status: "success",
+      });
     });
 
-    return NextResponse.json(
+    // Mint the NextAuth JWT session cookie directly so the client skips a second signIn round-trip.
+    let sessionCookie: { name: string; value: string; secure: boolean; maxAge: number } | null = null;
+    const authSecret = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET;
+    if (authSecret) {
+      try {
+        const configuredUrl = process.env.AUTH_URL ?? process.env.NEXTAUTH_URL;
+        const forwardedProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+        const useSecureCookies = configuredUrl
+          ? configuredUrl.startsWith("https://")
+          : forwardedProto === "https" || req.url.startsWith("https://");
+        const cookieName = useSecureCookies
+          ? "__Secure-authjs.session-token"
+          : "authjs.session-token";
+        const maxAge = 30 * 24 * 60 * 60;
+        const permissions = userRole.permissions.map((rp) => rp.permission.name);
+
+        const value = await encode({
+          secret: authSecret,
+          salt: cookieName,
+          maxAge,
+          token: {
+            sub: String(user.id),
+            id: String(user.id),
+            email: user.email,
+            name: user.name,
+            role: userRole.name,
+            subscriptionTier: user.subscriptionTier,
+            permissions,
+            isVerified: user.isVerified,
+            onboardingCompleted: user.onboardingCompleted,
+          },
+        });
+
+        sessionCookie = { name: cookieName, value, secure: useSecureCookies, maxAge };
+      } catch (encodeError) {
+        console.error("Failed to issue session cookie on registration:", encodeError);
+      }
+    }
+
+    const response = NextResponse.json(
       {
         success: true,
         message: "User registered successfully",
+        signedIn: Boolean(sessionCookie),
         user: {
           id: user.id,
           name: user.name,
@@ -105,6 +161,18 @@ export async function POST(req: Request) {
       },
       { status: 201 }
     );
+
+    if (sessionCookie) {
+      response.cookies.set(sessionCookie.name, sessionCookie.value, {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: sessionCookie.secure,
+        maxAge: sessionCookie.maxAge,
+      });
+    }
+
+    return response;
   } catch (error) {
     console.error("Registration error:", error);
     

@@ -9,7 +9,7 @@ export const proxy = auth((req) => {
   const { pathname } = req.nextUrl;
 
   const isAuthPage = ["/login", "/register", "/forgot-password", "/reset-password"].includes(pathname);
-  const isPublicPage = ["/", "/pricing"].includes(pathname);
+  const isPublicPage = ["/", "/pricing", "/offline"].includes(pathname);
   const isApiRoute = pathname.startsWith("/api");
   const isOnboardingPage = pathname.startsWith("/onboarding");
 
@@ -54,6 +54,6 @@ export default proxy;
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|_vercel|favicon.ico|icon.svg|logo.svg|logo-mark.svg|illustrations|public|images|fonts|icons|api/health|api/webhooks|api/cron|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?)$).*)",
+    "/((?!_next/static|_next/image|_vercel|favicon.ico|icon.svg|logo.svg|logo-mark.svg|og-image.png|manifest.webmanifest|sw.js|offline|illustrations|public|images|fonts|icons|api/health|api/webhooks|api/cron|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|webmanifest)$).*)",
   ],
 };

@@ -3,9 +3,20 @@ import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { resetPasswordSchema } from "@/lib/validators/auth";
 import { logAudit } from "@/lib/audit";
+import { checkLoginRateLimit } from "@/lib/rate-limit";
+import { getClientIp, hashToken } from "@/lib/security";
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp(req);
+    const rl = await checkLoginRateLimit(`reset:${ip}`);
+    if (rl && !rl.success) {
+      return NextResponse.json(
+        { success: false, message: "Too many attempts. Please try again in a few minutes." },
+        { status: 429 }
+      );
+    }
+
     const body = await req.json();
     const result = resetPasswordSchema.safeParse(body);
     if (!result.success) {
@@ -17,9 +28,10 @@ export async function POST(req: Request) {
 
     const { token, newPassword } = result.data;
 
+    const tokenHash = hashToken(token);
     const user = await prisma.user.findFirst({
       where: {
-        resetPasswordToken: token,
+        resetPasswordToken: tokenHash,
         resetPasswordExpires: {
           gt: new Date(),
         },
@@ -33,7 +45,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const hashedPassword = await bcrypt.hash(newPassword, 12);
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
     await prisma.user.update({
       where: { id: user.id },
       data: {

@@ -5,6 +5,7 @@ import { requireAuth } from "@/lib/auth-helpers";
 import { PERMISSIONS } from "@/config/permissions";
 import { isGeminiConfigured } from "@/lib/ai/client";
 import { generateMonthlyReport } from "@/lib/ai/report-generator";
+import { checkAiRateLimit } from "@/lib/rate-limit";
 
 const bodySchema = z.object({
   month: z.string().regex(/^\d{4}-\d{2}$/, "month must be YYYY-MM"),
@@ -32,6 +33,14 @@ export async function POST(req: Request) {
           message: "Monthly reflections are temporarily unavailable. Please try again later.",
         },
         { status: 503 }
+      );
+    }
+
+    const rl = await checkAiRateLimit(`monthly-report:${userId}`);
+    if (rl && !rl.success) {
+      return NextResponse.json(
+        { success: false, message: "Please wait a little while before weaving another monthly reflection." },
+        { status: 429 }
       );
     }
 

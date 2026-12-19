@@ -39,6 +39,13 @@ export async function PUT(
       );
     }
 
+    if (targetId === adminId && parsed.data.roleName && parsed.data.roleName !== "master") {
+      return NextResponse.json(
+        { success: false, message: "You cannot remove your own master role." },
+        { status: 400 }
+      );
+    }
+
     const updateData: {
       subscriptionTier?: string;
       roleId?: number;

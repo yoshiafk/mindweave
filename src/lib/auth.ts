@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { logAudit } from "@/lib/audit";
+import { checkLoginRateLimit } from "@/lib/rate-limit";
 import { authConfig } from "./auth.config";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -21,6 +22,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const email = (credentials.email as string).trim().toLowerCase();
         const password = credentials.password as string;
+
+        const rl = await checkLoginRateLimit(`login:${email}`);
+        if (rl && !rl.success) {
+          await logAudit({
+            action: "login_attempt",
+            resourceType: "user",
+            ipAddress: "unknown",
+            status: "failed",
+            errorMessage: "Rate limit exceeded",
+          });
+          return null;
+        }
 
         // Find user with role and permissions
         const user = await prisma.user.findUnique({

@@ -5,10 +5,11 @@ import prisma from "@/lib/prisma";
 import { registerSchema } from "@/lib/validators/auth";
 import { logAudit } from "@/lib/audit";
 import { checkLoginRateLimit } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/security";
 
 export async function POST(req: Request) {
   try {
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+    const ip = getClientIp(req);
     const rl = await checkLoginRateLimit(`register:${ip}`);
     if (rl && !rl.success) {
       return NextResponse.json(

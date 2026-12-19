@@ -7,6 +7,7 @@ import { requireAuth } from "@/lib/auth-helpers";
 import { PERMISSIONS } from "@/config/permissions";
 import { stripHtmlToText } from "@/lib/sanitize";
 import { logAudit } from "@/lib/audit";
+import { checkApiRateLimit } from "@/lib/rate-limit";
 
 const exportSchema = z.object({
   format: z.enum(["json", "txt", "pdf"]).default("json"),
@@ -20,6 +21,14 @@ export async function POST(req: Request) {
   const authResult = await requireAuth([PERMISSIONS.EXPORT_DATA]);
   if ("error" in authResult) return authResult.error;
   const userId = parseInt(authResult.user.id, 10);
+
+  const rl = await checkApiRateLimit(`export:${userId}`);
+  if (rl && !rl.success) {
+    return NextResponse.json(
+      { success: false, message: "Please wait a moment before preparing another download." },
+      { status: 429 }
+    );
+  }
 
   try {
     const body = await req.json();

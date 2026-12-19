@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-helpers";
 import { changePasswordSchema } from "@/lib/validators/auth";
 import { logAudit } from "@/lib/audit";
+import { checkLoginRateLimit } from "@/lib/rate-limit";
 
 export async function PUT(req: Request) {
   try {
@@ -17,6 +18,14 @@ export async function PUT(req: Request) {
 
     if (isNaN(userId)) {
       return NextResponse.json({ success: false, message: "Invalid user session ID" }, { status: 400 });
+    }
+
+    const rl = await checkLoginRateLimit(`pw:${userId}`);
+    if (rl && !rl.success) {
+      return NextResponse.json(
+        { success: false, message: "Too many password change attempts. Please try again later." },
+        { status: 429 }
+      );
     }
 
     const body = await req.json();
@@ -55,7 +64,7 @@ export async function PUT(req: Request) {
       );
     }
 
-    const newHashedPassword = await bcrypt.hash(newPassword, 12);
+    const newHashedPassword = await bcrypt.hash(newPassword, 10);
     await prisma.user.update({
       where: { id: dbUser.id },
       data: { passwordHash: newHashedPassword },

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAuth } from "@/lib/auth-helpers";
 import { getPolar, isPolarConfigured, PLANS } from "@/lib/polar";
+import { getAppUrl } from "@/config/site";
 
 const checkoutSchema = z.object({
   billingCycle: z.enum(["monthly", "annual"]).default("annual"),
@@ -44,7 +45,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const appUrl = getAppUrl();
     const polar = getPolar();
 
     const checkout = await polar.checkouts.create({

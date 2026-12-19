@@ -5,12 +5,14 @@ import prisma from "@/lib/prisma";
 import { forgotPasswordSchema } from "@/lib/validators/auth";
 import { logAudit } from "@/lib/audit";
 import { checkLoginRateLimit } from "@/lib/rate-limit";
+import { escapeHtml, getClientIp, hashToken } from "@/lib/security";
+import { getAppUrl } from "@/config/site";
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
 export async function POST(req: Request) {
   try {
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "unknown";
+    const ip = getClientIp(req);
     const rl = await checkLoginRateLimit(`forgot:${ip}`);
     if (rl && !rl.success) {
       return NextResponse.json(
@@ -52,18 +54,20 @@ export async function POST(req: Request) {
     }
 
     const token = nanoid(32);
+    const tokenHash = hashToken(token);
     const expiresAt = new Date(Date.now() + 60 * 60 * 1000);
 
     await prisma.user.update({
       where: { id: user.id },
       data: {
-        resetPasswordToken: token,
+        resetPasswordToken: tokenHash,
         resetPasswordExpires: expiresAt,
       },
     });
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const appUrl = getAppUrl();
     const resetLink = `${appUrl}/reset-password?token=${token}`;
+    const safeName = escapeHtml(user.name);
 
     if (resend) {
       await resend.emails.send({
@@ -73,7 +77,7 @@ export async function POST(req: Request) {
         html: `
           <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #F8F6F1; color: #2A2A2A; border-radius: 12px;">
             <h2 style="color: #4A5B7C; font-family: serif; font-size: 24px; margin-bottom: 20px;">MindWeave</h2>
-            <p>Hello ${user.name},</p>
+            <p>Hello ${safeName},</p>
             <p>We received a request to reset your password. You can reset it by clicking the link below:</p>
             <p style="margin: 30px 0;">
               <a href="${resetLink}" style="background-color: #4A5B7C; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Reset Password</a>

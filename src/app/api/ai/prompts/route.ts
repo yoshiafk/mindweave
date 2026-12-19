@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-helpers";
 import { AI_CONFIG, generateAiText, isGeminiConfigured } from "@/lib/ai/client";
 import { buildWritingPromptContext, MINDWEAVE_SYSTEM_PROMPT } from "@/lib/ai/prompts";
+import { checkApiRateLimit } from "@/lib/rate-limit";
 
 const STATIC_PROMPTS = [
   "What is one small thing that felt gentle or steady today?",
@@ -33,6 +34,14 @@ export async function GET() {
   const userId = parseInt(authResult.user.id, 10);
 
   if (!isGeminiConfigured()) {
+    return NextResponse.json({
+      success: true,
+      data: { prompt: getRandomStatic(), source: "static" },
+    });
+  }
+
+  const rl = await checkApiRateLimit(`prompts:${userId}`);
+  if (rl && !rl.success) {
     return NextResponse.json({
       success: true,
       data: { prompt: getRandomStatic(), source: "static" },

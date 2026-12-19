@@ -55,7 +55,7 @@ export function MoodSelector({ value, onChange, label }: MoodSelectorProps) {
               onBlur={() =>
                 setHoveredMood((current) => (current === mood ? null : current))
               }
-              className="flex flex-col items-center justify-center gap-1.5 min-h-11 min-w-11 px-2 py-1.5 rounded-xl relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="flex flex-col items-center justify-center gap-1.5 min-h-11 min-w-11 px-2 py-1.5 rounded-xl relative overflow-visible focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               whileHover={prefersReducedMotion ? undefined : { scale: 1.04 }}
               whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
               transition={{ type: "spring", stiffness: 380, damping: 24 }}
@@ -75,7 +75,7 @@ export function MoodSelector({ value, onChange, label }: MoodSelectorProps) {
 
               <div
                 className={cn(
-                  "transition-all duration-200 relative z-10 select-none",
+                  "transition-all duration-200 relative z-10 select-none overflow-visible",
                   hasSelection && !isSelected && !isHovered
                     ? "opacity-55 scale-95"
                     : "opacity-100 scale-100"

@@ -62,8 +62,8 @@ function LoginForm() {
   };
 
   return (
-    <Card className="border-border/60 bg-card shadow-sm animate-fade-in">
-      <CardHeader className="space-y-1">
+    <Card className="rounded-2xl border-border/60 bg-card shadow-sm animate-fade-in">
+      <CardHeader className="px-6 pt-2 space-y-1.5">
         <CardTitle className="text-2xl font-serif font-semibold tracking-tight text-foreground text-center">
           Welcome back
         </CardTitle>
@@ -71,8 +71,8 @@ function LoginForm() {
           Enter your email and password to access your journal
         </CardDescription>
       </CardHeader>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <CardContent className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+        <CardContent className="px-6 space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email" className="text-sm font-medium text-foreground">
               Email Address
@@ -114,7 +114,7 @@ function LoginForm() {
             )}
           </div>
         </CardContent>
-        <CardFooter className="flex flex-col space-y-4 pt-2 pb-6">
+        <CardFooter className="flex flex-col gap-3.5 px-6 py-5">
           <Button
             type="submit"
             disabled={isLoading}

@@ -55,8 +55,8 @@ export default function ForgotPasswordPage() {
 
   if (isSuccess) {
     return (
-      <Card className="border-border/60 bg-card shadow-sm animate-fade-in text-center">
-        <CardHeader className="space-y-3">
+      <Card className="rounded-2xl border-border/60 bg-card shadow-sm animate-fade-in text-center">
+        <CardHeader className="px-6 pt-2 space-y-3">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <MailCheck className="h-6 w-6" />
           </div>
@@ -67,10 +67,10 @@ export default function ForgotPasswordPage() {
             If the email address is registered, we have sent instructions to reset your password.
           </CardDescription>
         </CardHeader>
-        <CardContent className="text-sm text-muted-foreground font-sans px-6">
+        <CardContent className="px-6 text-sm text-muted-foreground font-sans">
           Be sure to check your spam folder if you do not see the email in your inbox within a few minutes.
         </CardContent>
-        <CardFooter className="flex flex-col pt-4 pb-6">
+        <CardFooter className="flex flex-col px-6 py-5">
           <Link href="/login" className="w-full">
             <Button
               variant="outline"
@@ -85,8 +85,8 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <Card className="border-border/60 bg-card shadow-sm animate-fade-in">
-      <CardHeader className="space-y-1">
+    <Card className="rounded-2xl border-border/60 bg-card shadow-sm animate-fade-in">
+      <CardHeader className="px-6 pt-2 space-y-1.5">
         <CardTitle className="text-2xl font-serif font-semibold tracking-tight text-foreground text-center">
           Forgot password?
         </CardTitle>
@@ -94,8 +94,8 @@ export default function ForgotPasswordPage() {
           Enter your email address and we will send you a link to reset your password
         </CardDescription>
       </CardHeader>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <CardContent className="space-y-4">
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5">
+        <CardContent className="px-6 space-y-4">
           <div className="space-y-2">
             <Label htmlFor="email" className="text-sm font-medium text-foreground">
               Email Address
@@ -113,11 +113,11 @@ export default function ForgotPasswordPage() {
             )}
           </div>
         </CardContent>
-        <CardFooter className="flex flex-col space-y-4 pt-2 pb-6">
+        <CardFooter className="flex flex-col gap-3.5 px-6 py-5">
           <Button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-primary hover:bg-primary/95 text-white font-medium font-sans h-[50px] text-base rounded-lg transition-colors flex items-center justify-center gap-2"
+            className="w-full bg-primary hover:bg-brand-hover text-primary-foreground font-medium font-sans h-[50px] text-base rounded-lg transition-colors flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>

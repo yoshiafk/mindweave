@@ -114,7 +114,7 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
         </p>
         <Button
           onClick={handleBack}
-          className="bg-primary text-white rounded-full font-sans text-xs px-6 py-2 h-auto"
+          className="bg-primary hover:bg-brand-hover text-primary-foreground rounded-full font-sans text-xs px-6 py-2 h-auto"
         >
           Return to Journal
         </Button>

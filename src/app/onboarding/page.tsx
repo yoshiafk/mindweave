@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import React, { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
@@ -12,7 +11,6 @@ import { JourneyReasonStep } from "@/components/onboarding/journey-reason-step";
 import type { AiLevel, JourneyReason } from "@/types";
 
 export default function OnboardingPage() {
-  const router = useRouter();
   const { user, updateSession } = useAuth();
   const prefersReducedMotion = useReducedMotion();
 
@@ -21,12 +19,10 @@ export default function OnboardingPage() {
   const [journeyReason, setJourneyReason] = useState<JourneyReason | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  useEffect(() => {
-    router.prefetch("/journal");
-  }, [router]);
-
   const handleComplete = async (skip = false) => {
+    if (isSubmitting) return;
     setIsSubmitting(true);
+    let redirecting = false;
     try {
       const res = await fetch("/api/onboarding/complete", {
         method: "POST",
@@ -42,14 +38,18 @@ export default function OnboardingPage() {
         throw new Error(data.message || "Could not complete onboarding");
       }
 
-      await updateSession({ onboardingCompleted: true });
+      if (!data.sessionUpdated) {
+        await updateSession({ onboardingCompleted: true });
+      }
+      redirecting = true;
       toast.success("Welcome to MindWeave. Your space is ready.");
-      router.replace("/journal");
+      // Full navigation ensures proxy sees the updated onboardingCompleted cookie immediately.
+      window.location.replace("/journal");
     } catch (error) {
       const message = error instanceof Error ? error.message : "Something went wrong";
       toast.error(message);
     } finally {
-      setIsSubmitting(false);
+      if (!redirecting) setIsSubmitting(false);
     }
   };
 
@@ -70,10 +70,10 @@ export default function OnboardingPage() {
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
-            initial={prefersReducedMotion ? false : { opacity: 0, x: 16 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, x: 10 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={prefersReducedMotion ? undefined : { opacity: 0, x: -16 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.25, ease: "easeInOut" }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, x: -10 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.12, ease: "easeOut" }}
           >
             {step === 0 && (
               <WelcomeStep userName={user?.name} onNext={() => setStep(1)} />

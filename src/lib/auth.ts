@@ -5,9 +5,47 @@ import prisma from "@/lib/prisma";
 import { logAudit } from "@/lib/audit";
 import { checkLoginRateLimit } from "@/lib/rate-limit";
 import { authConfig } from "./auth.config";
+import { syncTokenWithDb } from "./session-sync";
+
+async function loadSessionUser(userId: number) {
+  return prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      name: true,
+      isActive: true,
+      isVerified: true,
+      onboardingCompleted: true,
+      subscriptionTier: true,
+      role: {
+        select: {
+          name: true,
+          permissions: {
+            select: {
+              permission: { select: { name: true } },
+            },
+          },
+        },
+      },
+    },
+  });
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
+  callbacks: {
+    ...authConfig.callbacks,
+    async jwt(params) {
+      const baseToken = await authConfig.callbacks.jwt(params);
+      if (params.user) {
+        baseToken.syncedAt = Date.now();
+        return baseToken;
+      }
+
+      return syncTokenWithDb(baseToken, loadSessionUser, {
+        force: params.trigger === "update",
+      });
+    },
+  },
   providers: [
     Credentials({
       name: "credentials",

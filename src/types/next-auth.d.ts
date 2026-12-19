@@ -12,6 +12,7 @@ declare module "next-auth" {
       permissions: string[];
       isVerified: boolean;
       onboardingCompleted: boolean;
+      syncedAt?: number;
     } & DefaultSession["user"];
   }
 

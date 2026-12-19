@@ -1,9 +1,8 @@
 import React from "react";
-import Link from "next/link";
 import { Check } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { PricingCtaButton } from "@/components/marketing/pricing-cta-button";
 
 const FREE_ITEMS = [
   "Daily journaling with mood check-ins and themes",
@@ -67,14 +66,7 @@ export default function PricingPage() {
               </li>
             ))}
           </ul>
-          <Button
-            variant="outline"
-            nativeButton={false}
-            render={<Link href="/register" />}
-            className="w-full rounded-xl h-11"
-          >
-            Start Free Account
-          </Button>
+          <PricingCtaButton tier="free" />
         </Card>
 
         <Card className="rounded-2xl border-brand/40 bg-gradient-to-br from-brand-soft/60 to-warm-soft/60 p-6 sm:p-7 flex flex-col gap-6">
@@ -101,13 +93,7 @@ export default function PricingPage() {
               </li>
             ))}
           </ul>
-          <Button
-            nativeButton={false}
-            render={<Link href="/register" />}
-            className="w-full rounded-xl h-11 bg-primary hover:bg-brand-hover text-primary-foreground"
-          >
-            Start 7-Day Free Trial
-          </Button>
+          <PricingCtaButton tier="premium" />
         </Card>
       </div>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Loader2, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, MailCheck, Search } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
@@ -19,6 +19,7 @@ interface AdminUser {
   name: string;
   subscriptionTier: "free" | "premium" | "master" | string;
   isActive: boolean;
+  isVerified: boolean;
   lastLogin: string | null;
   createdAt: string;
   role: { name: "user" | "premium_user" | "master" | string };
@@ -34,6 +35,7 @@ interface PaginationMeta {
 
 const TIER_FILTERS = ["all", "free", "premium", "master"] as const;
 const STATUS_FILTERS = ["all", "true", "false"] as const;
+const VERIFIED_FILTERS = ["all", "true", "false"] as const;
 
 export default function AdminUsersPage() {
   const { user: currentUser, hasPermission } = useAuth();
@@ -51,6 +53,7 @@ export default function AdminUsersPage() {
   const [appliedQuery, setAppliedQuery] = useState("");
   const [tierFilter, setTierFilter] = useState<(typeof TIER_FILTERS)[number]>("all");
   const [statusFilter, setStatusFilter] = useState<(typeof STATUS_FILTERS)[number]>("all");
+  const [verifiedFilter, setVerifiedFilter] = useState<(typeof VERIFIED_FILTERS)[number]>("all");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState<number | null>(null);
@@ -64,6 +67,7 @@ export default function AdminUsersPage() {
     if (appliedQuery.trim()) params.set("q", appliedQuery.trim());
     if (tierFilter !== "all") params.set("tier", tierFilter);
     if (statusFilter !== "all") params.set("active", statusFilter);
+    if (verifiedFilter !== "all") params.set("verified", verifiedFilter);
 
     fetch(`/api/admin/users?${params.toString()}`)
       .then((res) => res.json().then((json) => ({ ok: res.ok, json })))
@@ -86,11 +90,11 @@ export default function AdminUsersPage() {
     return () => {
       active = false;
     };
-  }, [canAccess, page, appliedQuery, tierFilter, statusFilter]);
+  }, [canAccess, page, appliedQuery, tierFilter, statusFilter, verifiedFilter]);
 
   const updateUser = async (
     targetId: number,
-    patch: { subscriptionTier?: string; roleName?: string; isActive?: boolean },
+    patch: { subscriptionTier?: string; roleName?: string; isActive?: boolean; isVerified?: boolean },
     successMessage: string
   ) => {
     setUpdatingId(targetId);
@@ -199,6 +203,28 @@ export default function AdminUsersPage() {
               </button>
             ))}
           </div>
+
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by email verification">
+            {VERIFIED_FILTERS.map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => {
+                  setVerifiedFilter(v);
+                  setPage(1);
+                }}
+                aria-pressed={verifiedFilter === v}
+                className={cn(
+                  "min-h-8 px-3 rounded-lg text-xs font-medium border transition-colors",
+                  verifiedFilter === v
+                    ? "bg-brand-soft text-brand border-brand-border"
+                    : "bg-card text-muted-foreground border-border hover:bg-muted hover:text-foreground"
+                )}
+              >
+                {v === "all" ? "All emails" : v === "true" ? "Verified" : "Unverified"}
+              </button>
+            ))}
+          </div>
         </div>
       </Card>
 
@@ -228,6 +254,9 @@ export default function AdminUsersPage() {
                       {isSelf && <StatusBadge tone="brand">You</StatusBadge>}
                       <StatusBadge tone={u.isActive ? "success" : "danger"}>
                         {u.isActive ? "Active" : "Inactive"}
+                      </StatusBadge>
+                      <StatusBadge tone={u.isVerified ? "brand" : "warm"}>
+                        {u.isVerified ? "Email verified" : "Unverified"}
                       </StatusBadge>
                     </div>
                     <p className="text-xs text-muted-foreground truncate">{u.email}</p>
@@ -287,27 +316,57 @@ export default function AdminUsersPage() {
                     </label>
                   </div>
 
-                  <Button
-                    size="sm"
-                    variant={u.isActive ? "outline" : "default"}
-                    disabled={isBusy || isSelf}
-                    onClick={() =>
-                      updateUser(
-                        u.id,
-                        { isActive: !u.isActive },
-                        `${u.name} is now ${!u.isActive ? "active" : "inactive"}.`
-                      )
-                    }
-                    className="h-9 rounded-lg px-3 text-xs"
-                  >
-                    {isBusy ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    ) : u.isActive ? (
-                      "Deactivate"
-                    ) : (
-                      "Reactivate"
-                    )}
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      size="sm"
+                      variant={u.isVerified ? "outline" : "default"}
+                      disabled={isBusy}
+                      onClick={() =>
+                        updateUser(
+                          u.id,
+                          { isVerified: !u.isVerified },
+                          `${u.name}'s email is now marked ${!u.isVerified ? "verified" : "unverified"}.`
+                        )
+                      }
+                      className={cn(
+                        "h-9 rounded-lg px-3 text-xs gap-1.5",
+                        !u.isVerified && "bg-primary hover:bg-brand-hover text-primary-foreground"
+                      )}
+                    >
+                      {isBusy ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : !u.isVerified ? (
+                        <>
+                          <MailCheck aria-hidden="true" className="w-3.5 h-3.5" />
+                          Verify Email
+                        </>
+                      ) : (
+                        "Mark Unverified"
+                      )}
+                    </Button>
+
+                    <Button
+                      size="sm"
+                      variant={u.isActive ? "outline" : "default"}
+                      disabled={isBusy || isSelf}
+                      onClick={() =>
+                        updateUser(
+                          u.id,
+                          { isActive: !u.isActive },
+                          `${u.name} is now ${!u.isActive ? "active" : "inactive"}.`
+                        )
+                      }
+                      className="h-9 rounded-lg px-3 text-xs"
+                    >
+                      {isBusy ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : u.isActive ? (
+                        "Deactivate"
+                      ) : (
+                        "Reactivate"
+                      )}
+                    </Button>
+                  </div>
                 </div>
               </Card>
             );

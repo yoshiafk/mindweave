@@ -1,11 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { usePathname, useRouter } from "next/navigation";
+import { signOut, useSession } from "next-auth/react";
 import { format } from "date-fns";
-import { Shield } from "lucide-react";
+import { Loader2, LogOut, Shield } from "lucide-react";
 import { bottomNavItems } from "@/config/nav";
 import { MindWeaveLogo } from "@/components/brand/mindweave-logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
@@ -13,7 +13,9 @@ import { cn } from "@/lib/utils";
 
 export function DesktopSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { data: session } = useSession();
+  const [signingOut, setSigningOut] = useState(false);
   const today = format(new Date(), "EEEE, MMM d");
 
   const tier = session?.user?.subscriptionTier;
@@ -21,6 +23,16 @@ export function DesktopSidebar() {
   const initial = session?.user?.name
     ? session.user.name.charAt(0).toUpperCase()
     : "U";
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut({ redirect: false });
+      router.push("/login");
+    } finally {
+      setSigningOut(false);
+    }
+  };
 
   return (
     <aside className="hidden md:flex md:flex-col w-60 lg:w-64 shrink-0 border-r border-border/80 bg-surface-sunken h-dvh sticky top-0 p-5 justify-between">
@@ -81,24 +93,39 @@ export function DesktopSidebar() {
         </nav>
       </div>
 
-      <div className="flex items-center justify-between gap-2 pt-4 border-t border-border/70">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div
-            aria-hidden="true"
-            className="w-8 h-8 rounded-full bg-muted border border-border flex items-center justify-center text-xs font-semibold text-foreground shrink-0"
-          >
-            {initial}
+      <div className="flex flex-col gap-2.5 pt-4 border-t border-border/70">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div
+              aria-hidden="true"
+              className="w-8 h-8 rounded-full bg-muted border border-border flex items-center justify-center text-xs font-semibold text-foreground shrink-0"
+            >
+              {initial}
+            </div>
+            <div className="flex flex-col min-w-0">
+              <span className="text-xs font-medium text-foreground truncate">
+                {session?.user?.name || "Writer"}
+              </span>
+              <span className="text-[11px] text-muted-foreground capitalize truncate">
+                {tier || "free"} plan
+              </span>
+            </div>
           </div>
-          <div className="flex flex-col min-w-0">
-            <span className="text-xs font-medium text-foreground truncate">
-              {session?.user?.name || "Writer"}
-            </span>
-            <span className="text-[11px] text-muted-foreground capitalize truncate">
-              {tier || "free"} plan
-            </span>
-          </div>
+          <ThemeToggle />
         </div>
-        <ThemeToggle />
+        <button
+          type="button"
+          onClick={handleSignOut}
+          disabled={signingOut}
+          className="min-h-10 px-3 rounded-xl flex items-center gap-2.5 text-xs font-medium text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50"
+        >
+          {signingOut ? (
+            <Loader2 aria-hidden="true" className="w-4 h-4 animate-spin shrink-0" />
+          ) : (
+            <LogOut aria-hidden="true" className="w-4 h-4 shrink-0" />
+          )}
+          <span>{signingOut ? "Signing out..." : "Sign Out"}</span>
+        </button>
       </div>
     </aside>
   );

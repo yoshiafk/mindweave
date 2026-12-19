@@ -1,8 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { MindWeaveLogo, MindWeaveMark } from "@/components/brand/mindweave-logo";
+import { MarketingNavActions } from "@/components/marketing/marketing-nav-actions";
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -20,30 +19,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <MindWeaveLogo size="sm" className="gap-1.5 sm:gap-2 [&_svg]:w-5 [&_svg]:h-5 sm:[&_svg]:w-7 sm:[&_svg]:h-7 [&>span:last-child]:text-[15px] sm:[&>span:last-child]:text-xl" />
           </Link>
 
-          <nav aria-label="Main navigation" className="flex items-center gap-0 sm:gap-3 text-xs sm:text-sm shrink-0">
-            <Link
-              href="/pricing"
-              className="text-muted-foreground hover:text-foreground transition-colors px-1.5 sm:px-3 min-h-11 inline-flex items-center whitespace-nowrap"
-            >
-              Pricing
-            </Link>
-            <Link
-              href="/login"
-              className="text-muted-foreground hover:text-foreground transition-colors px-1.5 sm:px-3 min-h-11 inline-flex items-center whitespace-nowrap"
-            >
-              Sign In
-            </Link>
-            <ThemeToggle />
-            <Button
-              size="sm"
-              nativeButton={false}
-              render={<Link href="/register" />}
-              className="rounded-lg bg-primary hover:bg-brand-hover text-primary-foreground px-2.5 sm:px-4 min-h-11 h-11 text-xs whitespace-nowrap"
-            >
-              <span className="sm:hidden">Start</span>
-              <span className="hidden sm:inline">Start Writing</span>
-            </Button>
-          </nav>
+          <MarketingNavActions variant="header" />
         </div>
       </header>
 
@@ -57,17 +33,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
             <MindWeaveMark size="xs" />
             <span>MindWeave: weave your thoughts into stories of healing</span>
           </div>
-          <div className="flex items-center gap-2 sm:gap-5">
-            <Link href="/pricing" className="hover:text-foreground transition-colors min-h-11 inline-flex items-center px-2">
-              Pricing
-            </Link>
-            <Link href="/login" className="hover:text-foreground transition-colors min-h-11 inline-flex items-center px-2">
-              Sign In
-            </Link>
-            <Link href="/register" className="hover:text-foreground transition-colors min-h-11 inline-flex items-center px-2">
-              Create Account
-            </Link>
-          </div>
+          <MarketingNavActions variant="footer" />
         </div>
       </footer>
     </div>

@@ -34,7 +34,7 @@ export const proxy = auth((req) => {
 
   const onboardingCompleted = req.auth?.user?.onboardingCompleted;
 
-  if (isAuthPage) {
+  if (isAuthPage || pathname === "/") {
     const redirectPath = onboardingCompleted ? "/journal" : "/onboarding";
     return NextResponse.redirect(new URL(redirectPath, req.nextUrl));
   }

@@ -13,6 +13,7 @@ export interface SubscriptionResponse {
     cancelAtPeriodEnd: boolean;
   } | null;
   tier: string;
+  permissions?: string[];
   billingConfigured: boolean;
   plans: {
     monthly: { name: string; price: number; interval: string };

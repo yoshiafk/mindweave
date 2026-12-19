@@ -28,6 +28,9 @@ export const authConfig = {
         if (session.onboardingCompleted !== undefined) {
           token.onboardingCompleted = session.onboardingCompleted;
         }
+        if (session.role !== undefined) {
+          token.role = session.role;
+        }
         if (session.subscriptionTier !== undefined) {
           token.subscriptionTier = session.subscriptionTier;
         }

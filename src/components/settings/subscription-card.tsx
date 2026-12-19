@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
 import { Check, ExternalLink, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/use-auth";
 import {
   useCancelSubscription,
   useCustomerPortal,
@@ -31,14 +32,37 @@ const PREMIUM_LIST = [
 ];
 
 export function SubscriptionCard() {
+  const { user, updateSession } = useAuth();
   const { data, isLoading } = useSubscription();
   const cancelSub = useCancelSubscription();
   const portal = useCustomerPortal();
   const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const lastSyncedKey = useRef<string | null>(null);
 
   const tier = data?.tier || "free";
   const isPremium = tier === "premium" || tier === "master";
   const sub = data?.subscription;
+
+  useEffect(() => {
+    if (!data || !user) return;
+    const dbPerms = data.permissions ?? [];
+    const sessionPerms = user.permissions ?? [];
+    const tierDiffers = data.tier !== user.subscriptionTier;
+    const permsDiffer =
+      dbPerms.length !== sessionPerms.length ||
+      dbPerms.some((p) => !sessionPerms.includes(p));
+
+    if (!tierDiffers && !permsDiffer) return;
+
+    const syncKey = `${data.tier}:${dbPerms.slice().sort().join(",")}`;
+    if (lastSyncedKey.current === syncKey) return;
+    lastSyncedKey.current = syncKey;
+
+    void updateSession({
+      subscriptionTier: data.tier,
+      permissions: dbPerms,
+    });
+  }, [data, user, updateSession]);
 
   const handleCancel = async () => {
     try {

@@ -69,7 +69,7 @@ export default function StoriesPage() {
     <div className="flex flex-col gap-6 p-5 sm:p-6 md:p-8 lg:p-10 pb-24 max-w-3xl w-full mx-auto">
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h2 className="text-2xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+          <h2 className="text-2xl font-bold font-serif text-brand">
             Your Stories
           </h2>
           <p className="text-xs text-muted-foreground">
@@ -80,7 +80,7 @@ export default function StoriesPage() {
         <Button
           size="sm"
           onClick={() => setGenOpen(true)}
-          className="rounded-full bg-[#4A5B7C] hover:bg-[#3A4A68] text-white text-xs h-11 gap-1.5 px-4 shrink-0"
+          className="rounded-full bg-primary hover:bg-brand-hover text-primary-foreground text-xs h-11 gap-1.5 px-4 shrink-0"
         >
           <PenLine aria-hidden="true" className="w-3.5 h-3.5" />
           Weave Story
@@ -89,11 +89,11 @@ export default function StoriesPage() {
 
       {!latest ? (
         <div className="rounded-3xl border border-border bg-card p-7 flex flex-col items-center text-center gap-4">
-          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#4A5B7C]/15 to-[#B8A9C9]/25 flex items-center justify-center">
-            <BookOpen className="w-7 h-7 text-[#4A5B7C] dark:text-[#8FA1C4]" />
+          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-brand-soft to-warm-soft flex items-center justify-center">
+            <BookOpen className="w-7 h-7 text-brand" />
           </div>
           <div className="flex flex-col gap-1.5">
-            <h3 className="text-lg font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+            <h3 className="text-lg font-bold font-serif text-brand">
               Your first story awaits
             </h3>
             <p className="text-xs text-muted-foreground max-w-[260px] leading-relaxed">
@@ -109,7 +109,7 @@ export default function StoriesPage() {
           </div>
           <Button
             onClick={() => setGenOpen(true)}
-            className="rounded-full bg-[#4A5B7C] hover:bg-[#3A4A68] text-white text-xs h-11 px-6 mt-1"
+            className="rounded-full bg-primary hover:bg-brand-hover text-primary-foreground text-xs h-11 px-6 mt-1"
           >
             Weave Weekly Story
           </Button>
@@ -172,7 +172,7 @@ export default function StoriesPage() {
           <Button
             onClick={handleGenerate}
             disabled={generateStory.isPending}
-            className="w-full rounded-xl bg-[#4A5B7C] hover:bg-[#3A4A68] text-white h-10 gap-2 mt-2"
+            className="w-full rounded-xl bg-primary hover:bg-brand-hover text-primary-foreground h-10 gap-2 mt-2"
           >
             {generateStory.isPending && <Loader2 className="w-4 h-4 animate-spin" />}
             Weave Story

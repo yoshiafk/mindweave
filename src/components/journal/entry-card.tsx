@@ -32,7 +32,7 @@ export function EntryCard({ entry }: EntryCardProps) {
   return (
     <Link
       href={`/journal/${entry.id}`}
-      className="block group bg-white dark:bg-[#1E1E1E] p-5 rounded-2xl border border-[#EBE8E0] dark:border-neutral-800 hover:border-[#3E4F6E]/40 dark:hover:border-[#8FA1C4]/40 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden active:scale-[0.99]"
+      className="block group bg-card p-5 rounded-2xl border border-border hover:border-brand/40 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden active:scale-[0.99]"
     >
       {/* Background soft glow based on mood after */}
       {moodAfterConfig && (
@@ -49,7 +49,7 @@ export function EntryCard({ entry }: EntryCardProps) {
             {formattedDate}
           </span>
 
-          <div className="flex items-center gap-1 bg-[#FBFBFB] dark:bg-neutral-900 border border-[#F2EFE9] dark:border-neutral-800/80 px-2 py-1 rounded-full select-none">
+          <div className="flex items-center gap-1 bg-surface-sunken border border-border px-2 py-1 rounded-full select-none">
             {moodBeforeConfig && (
               <span className="inline-flex items-center" title={`Before: ${moodBeforeConfig.label}`}>
                 <MoodIllustration mood={entry.moodBefore as Mood} size="sm" />
@@ -79,7 +79,7 @@ export function EntryCard({ entry }: EntryCardProps) {
             {entry.tags.slice(0, 3).map((tag) => (
               <Badge
                 key={tag}
-                className="bg-[#F2EFE9]/40 border-[#E4DFD5]/40 text-neutral-500 text-[9px] font-sans font-normal px-2 py-0.5 rounded-full shrink-0 dark:bg-neutral-800/50 dark:border-neutral-700/30 dark:text-neutral-400"
+                className="bg-surface-sunken/50 border-border/40 text-neutral-500 text-[9px] font-sans font-normal px-2 py-0.5 rounded-full shrink-0 dark:bg-neutral-800/50 dark:border-neutral-700/30 dark:text-neutral-400"
               >
                 #{tag}
               </Badge>

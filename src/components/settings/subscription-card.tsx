@@ -93,7 +93,7 @@ export function SubscriptionCard() {
         <ul className="flex flex-col gap-2 pt-2 border-t border-border/60">
           {(isPremium ? PREMIUM_LIST : FREE_LIST).map((item) => (
             <li key={item} className="flex items-start gap-2 text-xs text-foreground/90">
-              <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#436654] dark:text-[#A3C2B1] shrink-0 mt-0.5" />
+              <Check aria-hidden="true" className="w-3.5 h-3.5 text-success shrink-0 mt-0.5" />
               <span>{item}</span>
             </li>
           ))}
@@ -127,21 +127,21 @@ export function SubscriptionCard() {
       </Card>
 
       {!isPremium && (
-        <Card className="rounded-2xl border-[#B8A9C9]/50 bg-gradient-to-br from-[#4A5B7C]/5 to-[#B8A9C9]/15 p-5 flex flex-col gap-3">
-          <h3 className="text-base font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+        <Card className="rounded-2xl border-warm/40 bg-gradient-to-br from-brand-soft/60 to-warm-soft/60 p-5 flex flex-col gap-3">
+          <h3 className="text-base font-bold font-serif text-brand">
             Deeper reflection tools
           </h3>
           <ul className="flex flex-col gap-1.5">
             {PREMIUM_LIST.map((item) => (
               <li key={item} className="flex items-start gap-2 text-xs text-foreground/85">
-                <Check aria-hidden="true" className="w-3.5 h-3.5 text-[#4A5B7C] dark:text-[#8FA1C4] shrink-0 mt-0.5" />
+                <Check aria-hidden="true" className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
           <Button
             onClick={() => setUpgradeOpen(true)}
-            className="w-full rounded-xl bg-[#4A5B7C] hover:bg-[#3A4A68] text-white h-11 text-xs mt-1"
+            className="w-full rounded-xl bg-primary hover:bg-brand-hover text-primary-foreground h-11 text-xs mt-1"
           >
             See Premium Options
           </Button>

@@ -63,7 +63,7 @@ export default function JournalPage() {
         <span className="text-[10px] uppercase font-bold text-neutral-400 dark:text-neutral-500 font-sans tracking-widest">
           Daily Journal
         </span>
-        <h2 className="text-2xl font-bold font-serif text-[#3E4F6E] dark:text-[#8FA1C4]">
+        <h2 className="text-2xl font-bold font-serif text-brand">
           {todayFormatted}
         </h2>
         <p className="text-xs text-neutral-500 dark:text-neutral-400 font-sans">
@@ -72,7 +72,7 @@ export default function JournalPage() {
       </div>
 
       {/* Pre-writing configuration card */}
-      <div className="bg-white dark:bg-[#1E1E1E] p-6 rounded-2xl border border-[#EBE8E0] dark:border-neutral-800 shadow-sm flex flex-col gap-6 items-center">
+      <div className="bg-white dark:bg-surface-card p-6 rounded-2xl border border-border dark:border-neutral-800 shadow-sm flex flex-col gap-6 items-center">
         {/* Mood select */}
         <MoodSelector
           value={moodBefore}
@@ -91,7 +91,7 @@ export default function JournalPage() {
         <Button
           onClick={handleStartWriting}
           disabled={!moodBefore}
-          className="w-full bg-[#3E4F6E] hover:bg-[#2C3B57] dark:bg-[#8FA1C4] dark:hover:bg-[#7287AD] text-white dark:text-neutral-950 disabled:opacity-100 disabled:bg-muted disabled:text-muted-foreground disabled:border disabled:border-border rounded-xl font-sans text-xs h-11 gap-1.5 shadow-sm transition-colors"
+          className="w-full bg-primary hover:bg-brand-hover dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-neutral-950 disabled:opacity-100 disabled:bg-muted disabled:text-muted-foreground disabled:border disabled:border-border rounded-xl font-sans text-xs h-11 gap-1.5 shadow-sm transition-colors"
         >
           <PenLine aria-hidden="true" className="w-3.5 h-3.5" />
           Start Writing

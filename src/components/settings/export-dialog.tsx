@@ -90,7 +90,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
                     className={cn(
                       "py-2 rounded-xl border text-xs font-semibold uppercase transition-all",
                       format === fmt
-                        ? "bg-[#4A5B7C]/10 border-[#4A5B7C] text-[#4A5B7C] dark:bg-[#8FA1C4]/15 dark:border-[#8FA1C4] dark:text-[#8FA1C4]"
+                        ? "bg-brand-soft border-brand text-brand dark:bg-brand-soft dark:border-brand dark:text-brand"
                         : "border-border text-muted-foreground"
                     )}
                   >
@@ -113,7 +113,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
             <Button
               onClick={handleExport}
               disabled={isExporting}
-              className="w-full rounded-xl bg-[#4A5B7C] hover:bg-[#3A4A68] text-white h-10 gap-2"
+              className="w-full rounded-xl bg-primary hover:bg-brand-hover text-primary-foreground h-10 gap-2"
             >
               {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
               Download {format.toUpperCase()}

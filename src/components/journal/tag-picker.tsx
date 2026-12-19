@@ -64,8 +64,8 @@ export function TagPicker({
                 className={cn(
                   "px-3 py-1 text-[11px] rounded-full border transition-all duration-300 font-sans font-normal",
                   isSelected
-                    ? "bg-[#3E4F6E] hover:bg-[#2C3B57] text-white border-[#3E4F6E] dark:bg-[#8FA1C4] dark:hover:bg-[#7287AD] dark:text-neutral-900 dark:border-[#8FA1C4] font-medium scale-[1.03] shadow-sm"
-                    : "bg-[#F2EFE9]/40 hover:bg-[#EAE7DF]/75 border-[#E4DFD5]/40 text-neutral-500 hover:text-neutral-700 dark:bg-neutral-800/40 dark:hover:bg-neutral-700/50 dark:border-neutral-700/20 dark:text-neutral-400 dark:hover:text-neutral-200"
+                    ? "bg-primary hover:bg-brand-hover text-primary-foreground border-brand dark:bg-brand dark:hover:bg-brand-hover dark:text-neutral-900 dark:border-brand font-medium scale-[1.03] shadow-sm"
+                    : "bg-surface-sunken/70 hover:bg-muted border-border/60 text-muted-foreground hover:text-foreground"
                 )}
               >
                 {tag}

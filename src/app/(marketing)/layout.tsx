@@ -38,7 +38,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
               size="sm"
               nativeButton={false}
               render={<Link href="/register" />}
-              className="rounded-lg bg-[#4A5B7C] hover:bg-[#3A4A68] text-white px-2.5 sm:px-4 min-h-11 h-11 text-xs whitespace-nowrap"
+              className="rounded-lg bg-primary hover:bg-brand-hover text-primary-foreground px-2.5 sm:px-4 min-h-11 h-11 text-xs whitespace-nowrap"
             >
               <span className="sm:hidden">Start</span>
               <span className="hidden sm:inline">Start Writing</span>
@@ -53,7 +53,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
 
       <footer className="border-t border-border/70 py-10 px-4 sm:px-6 lg:px-10 xl:px-12">
         <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <div className="inline-flex items-center gap-2 font-serif text-sm font-semibold text-[#4A5B7C] dark:text-[#8FA1C4]">
+          <div className="inline-flex items-center gap-2 font-serif text-sm font-semibold text-brand">
             <MindWeaveMark size="xs" />
             <span>MindWeave: weave your thoughts into stories of healing</span>
           </div>

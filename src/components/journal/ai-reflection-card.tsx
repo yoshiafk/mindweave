@@ -28,10 +28,10 @@ export function AiReflectionCard({ reflection, onDismiss }: AiReflectionCardProp
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, ease: "easeOut" }}
-      className="bg-gradient-to-br from-[#4A5B7C]/[0.05] to-[#B8A9C9]/[0.12] border border-[#B8A9C9]/40 p-5 rounded-2xl flex flex-col gap-3 relative"
+      className="bg-gradient-to-br from-brand-soft/60 to-warm-soft/60 border border-warm/30 p-5 rounded-2xl flex flex-col gap-3 relative"
     >
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5 text-[#4A5B7C] dark:text-[#8FA1C4]">
+        <div className="flex items-center gap-1.5 text-brand">
           <Sparkles className="w-4 h-4" />
           <span className="text-[11px] font-semibold uppercase tracking-wider">
             MindWeave Reflection
@@ -65,7 +65,7 @@ export function AiReflectionCard({ reflection, onDismiss }: AiReflectionCardProp
             className={cn(
               "p-1.5 rounded-full transition-colors",
               feedback === "up"
-                ? "bg-[#436654]/15 text-[#436654] dark:bg-[#A3C2B1]/20 dark:text-[#A3C2B1]"
+                ? "bg-success/15 text-success"
                 : "hover:bg-muted text-muted-foreground"
             )}
             aria-label="Helpful"

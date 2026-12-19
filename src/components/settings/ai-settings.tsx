@@ -33,7 +33,7 @@ export function AiSettings({ preferences, onUpdate }: AiSettingsProps) {
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <div className="flex items-center gap-1.5 text-sm font-medium">
-            <Sparkles className="w-4 h-4 text-[#4A5B7C] dark:text-[#8FA1C4]" />
+            <Sparkles className="w-4 h-4 text-brand" />
             Guidance Level
           </div>
           <p className="text-xs text-muted-foreground">

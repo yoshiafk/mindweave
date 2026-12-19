@@ -16,7 +16,7 @@ export default function AccountSettingsPage() {
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>
-        <h2 className="text-xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+        <h2 className="text-xl font-bold font-serif text-brand">
           Profile & Security
         </h2>
       </div>

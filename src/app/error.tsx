@@ -11,7 +11,7 @@ export default function GlobalError({
 }) {
   return (
     <main className="min-h-dvh flex flex-col items-center justify-center text-center p-6 gap-4 bg-background">
-      <h1 className="text-2xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+      <h1 className="text-2xl font-bold font-serif text-brand">
         We hit a quiet bump
       </h1>
       <p className="text-xs text-muted-foreground max-w-xs leading-relaxed">
@@ -19,7 +19,7 @@ export default function GlobalError({
       </p>
       <Button
         onClick={reset}
-        className="rounded-full bg-[#4A5B7C] hover:bg-[#3A4A68] text-white text-xs px-6 h-10"
+        className="rounded-full bg-primary hover:bg-brand-hover text-primary-foreground text-xs px-6 h-10"
       >
         Try Again
       </Button>

@@ -56,8 +56,8 @@ export function AppearanceSettings({ preferences, onUpdate }: AppearanceSettings
                 className={cn(
                   "flex flex-col items-center gap-1.5 py-2.5 rounded-xl border text-xs font-medium transition-all duration-150 active:scale-[0.97] touch-manipulation",
                   active
-                    ? "bg-[#4A5B7C]/10 border-[#4A5B7C] text-[#4A5B7C] dark:bg-[#8FA1C4]/15 dark:border-[#8FA1C4] dark:text-[#8FA1C4]"
-                    : "border-border text-muted-foreground hover:border-[#4A5B7C]/40"
+                    ? "bg-brand-soft border-brand text-brand dark:bg-brand-soft dark:border-brand dark:text-brand"
+                    : "border-border text-muted-foreground hover:border-brand/40"
                 )}
               >
                 <Icon className="w-4 h-4" />
@@ -70,7 +70,7 @@ export function AppearanceSettings({ preferences, onUpdate }: AppearanceSettings
 
       <div className="border-t border-border/60 pt-3 flex flex-col gap-2">
         <span className="text-sm font-medium flex items-center gap-1.5">
-          <Type className="w-4 h-4 text-[#4A5B7C] dark:text-[#8FA1C4]" />
+          <Type className="w-4 h-4 text-brand" />
           Text Size
         </span>
         <div className="grid grid-cols-3 gap-2">
@@ -84,8 +84,8 @@ export function AppearanceSettings({ preferences, onUpdate }: AppearanceSettings
                 className={cn(
                   "py-2 rounded-xl border text-xs font-medium transition-all duration-150 active:scale-[0.97] touch-manipulation",
                   active
-                    ? "bg-[#4A5B7C]/10 border-[#4A5B7C] text-[#4A5B7C] dark:bg-[#8FA1C4]/15 dark:border-[#8FA1C4] dark:text-[#8FA1C4]"
-                    : "border-border text-muted-foreground hover:border-[#4A5B7C]/40"
+                    ? "bg-brand-soft border-brand text-brand dark:bg-brand-soft dark:border-brand dark:text-brand"
+                    : "border-border text-muted-foreground hover:border-brand/40"
                 )}
               >
                 {label}

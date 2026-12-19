@@ -116,7 +116,7 @@ export function StoryStylePreview() {
               className={cn(
                 "min-h-11 px-4 rounded-xl text-xs sm:text-sm border transition-colors",
                 isSelected
-                  ? "bg-[#3B4A68] text-white border-[#3B4A68] font-semibold dark:bg-[#8FA1C4] dark:text-[#161922] dark:border-[#8FA1C4]"
+                  ? "bg-primary text-primary-foreground border-primary font-semibold"
                   : "bg-card text-foreground/85 border-border hover:bg-muted font-medium"
               )}
             >
@@ -130,7 +130,7 @@ export function StoryStylePreview() {
         role="tabpanel"
         id={`${baseId}-panel-${active.id}`}
         aria-labelledby={`${baseId}-tab-${active.id}`}
-        className="rounded-2xl p-6 sm:p-8 text-white bg-gradient-to-br from-[#3B4A68] via-[#4A5B7C] to-[#564D73] shadow-sm flex flex-col gap-5 animate-fade-in"
+        className="rounded-2xl p-6 sm:p-8 text-white bg-gradient-to-br from-[#233E33] via-[#2E5244] to-[#3B6454] dark:from-[#1B3028] dark:via-[#233E33] dark:to-[#2D4D40] border border-brand-border shadow-sm flex flex-col gap-5 animate-fade-in"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase tracking-[0.14em] text-white/90 font-medium">
           <span>{active.label}</span>

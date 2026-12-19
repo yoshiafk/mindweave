@@ -9,12 +9,12 @@ export default function OfflinePage() {
   return (
     <main className="min-h-dvh flex flex-col items-center justify-center text-center p-6 gap-5 bg-background text-foreground">
       <div className="w-16 h-16 rounded-full bg-muted border border-border flex items-center justify-center">
-        <WifiOff aria-hidden="true" className="w-7 h-7 text-[#4A5B7C] dark:text-[#8FA1C4]" />
+        <WifiOff aria-hidden="true" className="w-7 h-7 text-brand" />
       </div>
 
       <div className="flex flex-col items-center gap-2">
         <MindWeaveMark size="sm" />
-        <h1 className="text-2xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+        <h1 className="text-2xl font-bold font-serif text-brand">
           You are offline right now
         </h1>
         <p className="text-sm text-muted-foreground max-w-xs leading-relaxed">
@@ -24,7 +24,7 @@ export default function OfflinePage() {
 
       <Button
         onClick={() => window.location.reload()}
-        className="rounded-xl bg-[#4A5B7C] hover:bg-[#3A4A68] text-white h-11 px-6 text-sm"
+        className="rounded-xl bg-primary hover:bg-brand-hover text-primary-foreground h-11 px-6 text-sm"
       >
         Try Again
       </Button>

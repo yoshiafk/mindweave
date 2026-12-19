@@ -29,7 +29,7 @@ export function MoodSelector({ value, onChange, label }: MoodSelectorProps) {
       <div
         role="radiogroup"
         aria-label={label || "Select mood"}
-        className="flex items-center justify-between w-full max-w-md px-3 sm:px-5 py-3.5 bg-[#F2EFE9]/55 dark:bg-neutral-800/45 rounded-2xl border border-[#E4DFD5]/70 dark:border-neutral-700/40"
+        className="flex items-center justify-between w-full max-w-md px-3 sm:px-5 py-3.5 bg-surface-sunken rounded-2xl border border-border/70"
       >
         {MOODS.map((mood) => {
           const config = MOOD_CONFIG[mood];
@@ -55,7 +55,7 @@ export function MoodSelector({ value, onChange, label }: MoodSelectorProps) {
               onBlur={() =>
                 setHoveredMood((current) => (current === mood ? null : current))
               }
-              className="flex flex-col items-center justify-center gap-1.5 min-h-11 min-w-11 px-2 py-1.5 rounded-xl relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4A5B7C] dark:focus-visible:ring-[#8FA1C4] focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="flex flex-col items-center justify-center gap-1.5 min-h-11 min-w-11 px-2 py-1.5 rounded-xl relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               whileHover={prefersReducedMotion ? undefined : { scale: 1.04 }}
               whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
               transition={{ type: "spring", stiffness: 380, damping: 24 }}
@@ -94,7 +94,7 @@ export function MoodSelector({ value, onChange, label }: MoodSelectorProps) {
                 className={cn(
                   "text-[11px] font-sans tracking-wide transition-colors duration-200 relative z-10 select-none leading-none",
                   isSelected
-                    ? "text-[#3E4F6E] dark:text-[#8FA1C4] font-semibold"
+                    ? "text-brand font-semibold"
                     : "text-foreground/75 font-medium"
                 )}
               >

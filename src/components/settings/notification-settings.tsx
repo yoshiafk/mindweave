@@ -43,7 +43,7 @@ export function NotificationSettings({ preferences, onUpdate }: NotificationSett
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col">
           <span className="text-sm font-medium flex items-center gap-1.5">
-            <Bell className="w-4 h-4 text-[#4A5B7C] dark:text-[#8FA1C4]" />
+            <Bell className="w-4 h-4 text-brand" />
             Daily Reminders
           </span>
           <span className="text-xs text-muted-foreground">
@@ -85,7 +85,7 @@ export function NotificationSettings({ preferences, onUpdate }: NotificationSett
       <div className="border-t border-border/60 pt-3 flex items-center justify-between gap-3">
         <div className="flex flex-col">
           <span className="text-sm font-medium flex items-center gap-1.5">
-            <BookOpen className="w-4 h-4 text-[#4A5B7C] dark:text-[#8FA1C4]" />
+            <BookOpen className="w-4 h-4 text-brand" />
             Weekly Story Ready
           </span>
           <span className="text-xs text-muted-foreground">

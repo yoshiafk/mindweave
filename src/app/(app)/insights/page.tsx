@@ -73,7 +73,7 @@ export default function InsightsPage() {
     <div className="flex flex-col gap-5 p-5 sm:p-6 md:p-8 lg:p-10 pb-24 max-w-5xl w-full mx-auto">
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
-          <h2 className="text-2xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+          <h2 className="text-2xl font-bold font-serif text-brand">
             Reflections
           </h2>
           <p className="text-xs text-muted-foreground">
@@ -101,7 +101,7 @@ export default function InsightsPage() {
 
       {stats.distinctDays < 7 && (
         <Card className="rounded-2xl border-dashed border-border p-4 flex flex-col gap-2 bg-muted/30">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#4A5B7C] dark:text-[#8FA1C4]">
+          <div className="flex items-center gap-2 text-xs font-medium text-brand">
             <BarChart3 className="w-4 h-4" />
             Gathering your patterns ({stats.distinctDays}/7 days)
           </div>
@@ -141,7 +141,7 @@ export default function InsightsPage() {
               size="sm"
               onClick={handleRefreshInsights}
               disabled={generateInsights.isPending}
-              className="h-7 text-[11px] gap-1 text-[#4A5B7C] dark:text-[#8FA1C4]"
+              className="h-7 text-[11px] gap-1 text-brand"
             >
               <RefreshCw className={`w-3 h-3 ${generateInsights.isPending ? "animate-spin" : ""}`} />
               Check for Patterns
@@ -185,7 +185,7 @@ export default function InsightsPage() {
           <Card className="rounded-2xl border-border p-4 flex flex-col gap-3">
             {monthlyReport.data ? (
               <div className="flex flex-col gap-2 text-xs leading-relaxed">
-                <h4 className="font-serif font-semibold text-sm text-[#4A5B7C] dark:text-[#8FA1C4]">
+                <h4 className="font-serif font-semibold text-sm text-brand">
                   {/^\d{4}-\d{2}$/.test(monthlyReport.data.month)
                     ? `${format(new Date(`${monthlyReport.data.month}-01T00:00:00`), "MMMM yyyy")} in Reflection`
                     : monthlyReport.data.month}
@@ -203,7 +203,7 @@ export default function InsightsPage() {
               size="sm"
               onClick={handleGenerateReport}
               disabled={monthlyReport.isPending}
-              className="w-full rounded-xl bg-[#4A5B7C] hover:bg-[#3A4A68] text-white h-9 text-xs gap-1.5"
+              className="w-full rounded-xl bg-primary hover:bg-brand-hover text-primary-foreground h-9 text-xs gap-1.5"
             >
               {monthlyReport.isPending ? (
                 <Loader2 aria-hidden="true" className="w-3.5 h-3.5 animate-spin" />

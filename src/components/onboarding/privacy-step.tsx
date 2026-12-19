@@ -28,12 +28,12 @@ export function PrivacyStep({ onNext, onBack }: PrivacyStepProps) {
       </div>
 
       <div className="flex flex-col items-center text-center gap-6 my-auto">
-        <div className="w-16 h-16 rounded-full bg-[#436654]/10 border border-[#436654]/20 flex items-center justify-center">
-          <Lock aria-hidden="true" className="w-7 h-7 text-[#436654] dark:text-[#A3C2B1]" />
+        <div className="w-16 h-16 rounded-full bg-success/12 border border-success/25 flex items-center justify-center">
+          <Lock aria-hidden="true" className="w-7 h-7 text-success" />
         </div>
 
         <div className="flex flex-col gap-2">
-          <h2 className="text-2xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+          <h2 className="text-2xl font-bold font-serif text-brand">
             Your words, your space
           </h2>
           <p className="text-xs text-muted-foreground max-w-[280px] mx-auto leading-relaxed">
@@ -44,7 +44,7 @@ export function PrivacyStep({ onNext, onBack }: PrivacyStepProps) {
         <ul className="flex flex-col gap-3.5 text-left w-full bg-card border border-border rounded-2xl p-5 shadow-xs">
           {PRIVACY_POINTS.map((point) => (
             <li key={point} className="flex items-start gap-3 text-sm text-foreground/90">
-              <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-[#436654] dark:text-[#A3C2B1] shrink-0 mt-0.5" />
+              <CheckCircle2 aria-hidden="true" className="w-4 h-4 text-success shrink-0 mt-0.5" />
               <span className="leading-snug">{point}</span>
             </li>
           ))}
@@ -54,7 +54,7 @@ export function PrivacyStep({ onNext, onBack }: PrivacyStepProps) {
       <div className="flex flex-col gap-3">
         <Button
           onClick={onNext}
-          className="w-full h-12 rounded-xl bg-[#4A5B7C] hover:bg-[#3A4A68] text-white font-medium shadow-sm"
+          className="w-full h-12 rounded-xl bg-primary hover:bg-brand-hover text-primary-foreground font-medium shadow-sm"
         >
           I Understand
         </Button>

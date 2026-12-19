@@ -22,7 +22,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
         <main
           id="main-content"
           tabIndex={-1}
-          className="flex-1 overflow-y-auto relative flex flex-col bg-[#FBF9F4] dark:bg-[#181818] text-neutral-800 dark:text-neutral-200"
+          className="flex-1 overflow-y-auto relative flex flex-col bg-background text-neutral-800 dark:text-neutral-200"
         >
           {children}
         </main>

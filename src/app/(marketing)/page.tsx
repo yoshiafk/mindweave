@@ -50,7 +50,7 @@ export default function LandingPage() {
       {/* 1. Asymmetric editorial hero: typography left, CC0 ink illustration + mood strip right */}
       <section className="max-w-7xl 2xl:max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-12 sm:py-16 lg:py-24 xl:py-28 grid lg:grid-cols-12 gap-10 lg:gap-14 xl:gap-20 items-center">
         <div className="lg:col-span-6 flex flex-col items-start gap-5 lg:gap-6">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold font-serif tracking-tight text-[#3E4F6E] dark:text-[#8FA1C4] leading-[1.12]">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-6xl font-bold font-serif tracking-tight text-brand leading-[1.12]">
             Weave your thoughts into stories of healing
           </h1>
 
@@ -63,13 +63,13 @@ export default function LandingPage() {
               size="lg"
               nativeButton={false}
               render={<Link href="/register" />}
-              className="rounded-xl bg-[#4A5B7C] hover:bg-[#3A4A68] text-white h-12 px-7 text-sm font-medium"
+              className="rounded-xl bg-primary hover:bg-brand-hover text-primary-foreground h-12 px-7 text-sm font-medium"
             >
               Start Writing Free
             </Button>
             <Link
               href="/pricing"
-              className="text-sm font-medium text-[#3E4F6E] dark:text-[#8FA1C4] underline underline-offset-4 hover:opacity-80 min-h-11 inline-flex items-center px-1"
+              className="text-sm font-medium text-brand underline underline-offset-4 hover:opacity-80 min-h-11 inline-flex items-center px-1"
             >
               Compare Free and Premium
             </Link>
@@ -77,7 +77,7 @@ export default function LandingPage() {
         </div>
 
         <div className="lg:col-span-6 w-full">
-          <figure className="rounded-3xl bg-[#EFECE4]/75 dark:bg-[#232328] border border-border/80 p-6 sm:p-8 flex flex-col gap-5">
+          <figure className="rounded-3xl bg-surface-sunken/85 border border-border/80 p-6 sm:p-8 flex flex-col gap-5">
             <div className="w-full max-w-[540px] mx-auto">
               <ThemedIllustration
                 name="hero-reading"
@@ -111,7 +111,7 @@ export default function LandingPage() {
         <div className="max-w-7xl 2xl:max-w-[1360px] mx-auto grid lg:grid-cols-12 gap-10 lg:gap-14 xl:gap-16 items-start">
           <div className="lg:col-span-5 flex flex-col gap-5">
             <div className="flex flex-col gap-2">
-              <h2 className="text-2xl sm:text-3xl font-bold font-serif text-[#3E4F6E] dark:text-[#8FA1C4] leading-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold font-serif text-brand leading-tight">
                 One week, three ways to read it back
               </h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
@@ -126,7 +126,7 @@ export default function LandingPage() {
                   className="rounded-xl bg-card border border-border/80 p-3.5 flex flex-col gap-1"
                 >
                   <div className="flex items-center justify-between text-xs font-medium">
-                    <span className="text-[#3E4F6E] dark:text-[#8FA1C4]">{snippet.day}</span>
+                    <span className="text-brand">{snippet.day}</span>
                     <span className="text-muted-foreground">Mood: {snippet.mood}</span>
                   </div>
                   <p className="text-xs text-foreground/85 leading-relaxed">{snippet.text}</p>
@@ -161,7 +161,7 @@ export default function LandingPage() {
               <span className="text-xs px-2.5 py-1 rounded-md bg-muted text-foreground/90">
                 Before: Heavy
               </span>
-              <span className="text-xs px-2.5 py-1 rounded-md bg-[#436654]/12 text-[#2F4D3E] dark:bg-[#A3C2B1]/15 dark:text-[#C4DEC9] font-medium">
+              <span className="text-xs px-2.5 py-1 rounded-md bg-success/12 text-success font-medium">
                 After: Okay
               </span>
               <span className="text-xs px-2.5 py-1 rounded-md border border-border text-muted-foreground">
@@ -174,7 +174,7 @@ export default function LandingPage() {
           </figure>
 
           <div className="md:col-span-6 flex flex-col gap-3">
-            <h2 className="text-2xl sm:text-3xl font-bold font-serif text-[#3E4F6E] dark:text-[#8FA1C4]">
+            <h2 className="text-2xl sm:text-3xl font-bold font-serif text-brand">
               Daily writing built for honesty
             </h2>
             <p className="text-sm sm:text-base text-muted-foreground max-w-xl leading-relaxed">
@@ -189,7 +189,7 @@ export default function LandingPage() {
         {/* Band B: Prose left, strolling illustration right */}
         <div className="grid md:grid-cols-12 gap-8 lg:gap-14 xl:gap-20 items-center">
           <div className="md:col-span-6 order-2 md:order-1 flex flex-col gap-3">
-            <h2 className="text-2xl sm:text-3xl font-bold font-serif text-[#3E4F6E] dark:text-[#8FA1C4]">
+            <h2 className="text-2xl sm:text-3xl font-bold font-serif text-brand">
               Emotional patterns and memory calendar
             </h2>
             <p className="text-sm sm:text-base text-muted-foreground max-w-xl leading-relaxed">
@@ -200,7 +200,7 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="md:col-span-6 order-1 md:order-2 rounded-3xl bg-[#EFECE4]/65 dark:bg-[#232328] border border-border/80 p-6 sm:p-8">
+          <div className="md:col-span-6 order-1 md:order-2 rounded-3xl bg-surface-sunken/65 dark:bg-surface-card border border-border/80 p-6 sm:p-8">
             <div className="w-full max-w-[460px] mx-auto">
               <ThemedIllustration
                 name="patterns-strolling"
@@ -215,11 +215,11 @@ export default function LandingPage() {
       <section className="border-y border-border/70 bg-muted/40 py-14 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-10 xl:px-12">
         <div className="max-w-7xl 2xl:max-w-[1360px] mx-auto grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           <div className="lg:col-span-4 flex flex-col gap-4">
-            <div className="inline-flex items-center gap-2 text-[#2F4D3E] dark:text-[#A3C2B1] text-sm font-medium">
+            <div className="inline-flex items-center gap-2 text-success text-sm font-medium">
               <Lock aria-hidden="true" className="w-4 h-4" />
               Privacy and control
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold font-serif text-[#3E4F6E] dark:text-[#8FA1C4]">
+            <h2 className="text-2xl sm:text-3xl font-bold font-serif text-brand">
               What stays under your control
             </h2>
             <div className="max-w-[260px] pt-1">
@@ -233,7 +233,7 @@ export default function LandingPage() {
                 key={fact.num}
                 className="flex flex-col gap-2.5 border-t border-border/80 pt-4"
               >
-                <span className="font-serif text-sm font-bold text-[#3E4F6E] dark:text-[#8FA1C4] tabular-nums">
+                <span className="font-serif text-sm font-bold text-brand tabular-nums">
                   {fact.num}
                 </span>
                 <p className="text-sm sm:text-[15px] text-foreground/90 leading-relaxed max-w-md">{fact.text}</p>
@@ -245,10 +245,10 @@ export default function LandingPage() {
 
       {/* 5. Closing asymmetric editorial banner */}
       <section className="max-w-7xl 2xl:max-w-[1360px] mx-auto w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-16 sm:py-22 lg:py-28">
-        <div className="rounded-3xl bg-[#EFECE4]/70 dark:bg-[#232328] border border-border/80 p-8 sm:p-10 lg:p-12 xl:p-14 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+        <div className="rounded-3xl bg-surface-sunken/70 dark:bg-surface-card border border-border/80 p-8 sm:p-10 lg:p-12 xl:p-14 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
           <div className="flex flex-col items-start gap-3">
             <MindWeaveMark size="md" />
-            <h2 className="text-2xl sm:text-3xl font-bold font-serif text-[#3E4F6E] dark:text-[#8FA1C4]">
+            <h2 className="text-2xl sm:text-3xl font-bold font-serif text-brand">
               Give your thoughts a quiet place to land
             </h2>
             <p className="text-sm sm:text-base text-muted-foreground max-w-xl leading-relaxed">
@@ -260,13 +260,13 @@ export default function LandingPage() {
               size="lg"
               nativeButton={false}
               render={<Link href="/register" />}
-              className="rounded-xl bg-[#4A5B7C] hover:bg-[#3A4A68] text-white h-12 px-8 text-sm font-medium"
+              className="rounded-xl bg-primary hover:bg-brand-hover text-primary-foreground h-12 px-8 text-sm font-medium"
             >
               Create Free Account
             </Button>
             <Link
               href="/pricing"
-              className="text-sm font-medium text-[#3E4F6E] dark:text-[#8FA1C4] underline underline-offset-4 hover:opacity-80 min-h-11 inline-flex items-center px-2"
+              className="text-sm font-medium text-brand underline underline-offset-4 hover:opacity-80 min-h-11 inline-flex items-center px-2"
             >
               View Pricing
             </Link>

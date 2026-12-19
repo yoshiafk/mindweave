@@ -39,7 +39,7 @@ export function JourneyReasonStep({
 
       <div className="flex flex-col gap-5">
         <div className="text-center flex flex-col gap-2">
-          <h2 className="text-2xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+          <h2 className="text-2xl font-bold font-serif text-brand">
             What brings you here?
           </h2>
           <p className="text-xs text-muted-foreground max-w-[280px] mx-auto leading-relaxed">
@@ -60,18 +60,18 @@ export function JourneyReasonStep({
                 className={cn(
                   "w-full text-left px-4 py-3.5 rounded-2xl border transition-all flex items-center gap-3",
                   selected
-                    ? "bg-[#4A5B7C]/8 border-[#4A5B7C] dark:bg-[#8FA1C4]/10 dark:border-[#8FA1C4]"
-                    : "bg-card border-border hover:border-[#4A5B7C]/40"
+                    ? "bg-brand-soft/80 border-brand dark:bg-brand-soft/80 dark:border-brand"
+                    : "bg-card border-border hover:border-brand/40"
                 )}
               >
                 <div
                   className={cn(
                     "w-4 h-4 rounded-full border-2 shrink-0 flex items-center justify-center",
-                    selected ? "border-[#4A5B7C] dark:border-[#8FA1C4]" : "border-muted-foreground/40"
+                    selected ? "border-brand" : "border-muted-foreground/40"
                   )}
                 >
                   {selected && (
-                    <div className="w-2 h-2 rounded-full bg-[#4A5B7C] dark:bg-[#8FA1C4]" />
+                    <div className="w-2 h-2 rounded-full bg-primary dark:bg-brand" />
                   )}
                 </div>
                 <span className="text-sm font-medium">{config.label}</span>
@@ -85,7 +85,7 @@ export function JourneyReasonStep({
         <Button
           onClick={() => onComplete(false)}
           disabled={isSubmitting}
-          className="w-full h-12 rounded-xl bg-[#4A5B7C] hover:bg-[#3A4A68] text-white font-medium shadow-sm gap-2"
+          className="w-full h-12 rounded-xl bg-primary hover:bg-brand-hover text-primary-foreground font-medium shadow-sm gap-2"
         >
           {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
           Start Writing

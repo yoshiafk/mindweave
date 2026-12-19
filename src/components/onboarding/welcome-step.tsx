@@ -19,7 +19,7 @@ export function WelcomeStep({ userName, onNext }: WelcomeStepProps) {
         initial={prefersReducedMotion ? false : { scale: 0.85, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="w-20 h-20 rounded-full bg-gradient-to-br from-[#4A5B7C]/15 to-[#B8A9C9]/25 border border-[#4A5B7C]/15 flex items-center justify-center"
+        className="w-20 h-20 rounded-full bg-gradient-to-br from-brand-soft to-warm-soft border border-brand/15 flex items-center justify-center"
       >
         <MindWeaveMark size="lg" />
       </motion.div>
@@ -28,7 +28,7 @@ export function WelcomeStep({ userName, onNext }: WelcomeStepProps) {
         <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground font-medium">
           {userName ? `Welcome, ${userName.split(" ")[0]}` : "Welcome to"}
         </p>
-        <h1 className="text-3xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4] tracking-tight">
+        <h1 className="text-3xl font-bold font-serif text-brand tracking-tight">
           MindWeave
         </h1>
         <p className="text-sm text-muted-foreground max-w-[280px] leading-relaxed mx-auto">
@@ -38,7 +38,7 @@ export function WelcomeStep({ userName, onNext }: WelcomeStepProps) {
 
       <Button
         onClick={onNext}
-        className="w-full max-w-[260px] h-12 rounded-xl bg-[#4A5B7C] hover:bg-[#3A4A68] text-white font-medium shadow-sm"
+        className="w-full max-w-[260px] h-12 rounded-xl bg-primary hover:bg-brand-hover text-primary-foreground font-medium shadow-sm"
       >
         Begin Setup
       </Button>

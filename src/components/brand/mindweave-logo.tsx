@@ -63,16 +63,16 @@ export function MindWeaveMark({ size = "sm", className }: MindWeaveMarkProps) {
         strokeWidth="3.4"
         strokeLinecap="round"
         strokeLinejoin="round"
-        className="text-[#4A5B7C] dark:text-[#8FA1C4]"
+        className="text-brand"
       />
 
-      {/* Interlaced soft lavender weaving thread */}
+      {/* Interlaced soft clay weaving thread */}
       <path
         d="M5.5 24 C10.5 19.2 14.8 25.4 20 22 C25.2 18.6 29.5 24.8 34.5 20"
         stroke="currentColor"
         strokeWidth="2.6"
         strokeLinecap="round"
-        className="text-[#9E8CB5] dark:text-[#C4B5D6]"
+        className="text-warm"
       />
     </svg>
   );
@@ -89,7 +89,7 @@ export function MindWeaveLogo({ size = "sm", className }: MindWeaveLogoProps) {
       <MindWeaveMark size={size} />
       <span
         className={cn(
-          "font-serif font-bold tracking-tight text-[#4A5B7C] dark:text-[#8FA1C4] leading-none",
+          "font-serif font-bold tracking-tight text-brand leading-none",
           WORDMARK_SIZES[size]
         )}
       >

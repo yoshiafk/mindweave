@@ -32,15 +32,15 @@ export function StoryStylePicker({ value, onChange }: StoryStylePickerProps) {
             className={cn(
               "w-full text-left p-3.5 rounded-2xl border transition-all flex flex-col gap-1",
               selected
-                ? "bg-[#4A5B7C]/8 border-[#4A5B7C] dark:bg-[#8FA1C4]/10 dark:border-[#8FA1C4]"
-                : "bg-card border-border hover:border-[#4A5B7C]/40",
+                ? "bg-brand-soft/80 border-brand dark:bg-brand-soft/80 dark:border-brand"
+                : "bg-card border-border hover:border-brand/40",
               locked && "opacity-60 cursor-not-allowed"
             )}
           >
             <div className="flex items-center justify-between">
               <span className="text-sm font-semibold">{config.label}</span>
               {locked && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#B8A9C9]/25 text-[#4A5B7C] dark:text-[#D5CBE0]">
+                <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-warm-soft text-brand dark:text-warm">
                   <Lock className="w-2.5 h-2.5" />
                   Premium
                 </span>

@@ -27,7 +27,7 @@ export function AiLevelStep({ value, onChange, onNext, onBack }: AiLevelStepProp
 
       <div className="flex flex-col gap-5">
         <div className="text-center flex flex-col gap-2">
-          <h2 className="text-2xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+          <h2 className="text-2xl font-bold font-serif text-brand">
             Choose how MindWeave supports you
           </h2>
           <p className="text-xs text-muted-foreground max-w-[300px] mx-auto leading-relaxed">
@@ -37,15 +37,15 @@ export function AiLevelStep({ value, onChange, onNext, onBack }: AiLevelStepProp
 
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="bg-card border border-border rounded-xl p-3 flex flex-col items-center gap-1.5">
-            <BookOpen className="w-4 h-4 text-[#4A5B7C] dark:text-[#8FA1C4]" />
+            <BookOpen className="w-4 h-4 text-brand" />
             <span className="text-[11px] font-medium leading-tight">Weekly stories</span>
           </div>
           <div className="bg-card border border-border rounded-xl p-3 flex flex-col items-center gap-1.5">
-            <Lightbulb aria-hidden="true" className="w-4 h-4 text-[#94602B] dark:text-[#E2B887]" />
+            <Lightbulb aria-hidden="true" className="w-4 h-4 text-warning" />
             <span className="text-[11px] font-medium leading-tight">Emotional patterns</span>
           </div>
           <div className="bg-card border border-border rounded-xl p-3 flex flex-col items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-[#B8A9C9]" />
+            <Sparkles className="w-4 h-4 text-warm" />
             <span className="text-[11px] font-medium leading-tight">Gentle reflections</span>
           </div>
         </div>
@@ -65,18 +65,18 @@ export function AiLevelStep({ value, onChange, onNext, onBack }: AiLevelStepProp
                 className={cn(
                   "w-full text-left p-4 rounded-2xl border transition-all flex items-start gap-3",
                   selected
-                    ? "bg-[#4A5B7C]/8 border-[#4A5B7C] dark:bg-[#8FA1C4]/10 dark:border-[#8FA1C4]"
-                    : "bg-card border-border hover:border-[#4A5B7C]/40"
+                    ? "bg-brand-soft/80 border-brand dark:bg-brand-soft/80 dark:border-brand"
+                    : "bg-card border-border hover:border-brand/40"
                 )}
               >
                 <div
                   className={cn(
                     "w-4 h-4 rounded-full border-2 mt-0.5 shrink-0 flex items-center justify-center",
-                    selected ? "border-[#4A5B7C] dark:border-[#8FA1C4]" : "border-muted-foreground/40"
+                    selected ? "border-brand" : "border-muted-foreground/40"
                   )}
                 >
                   {selected && (
-                    <div className="w-2 h-2 rounded-full bg-[#4A5B7C] dark:bg-[#8FA1C4]" />
+                    <div className="w-2 h-2 rounded-full bg-primary dark:bg-brand" />
                   )}
                 </div>
                 <div className="flex flex-col gap-0.5 flex-1">
@@ -98,7 +98,7 @@ export function AiLevelStep({ value, onChange, onNext, onBack }: AiLevelStepProp
 
       <Button
         onClick={onNext}
-        className="w-full h-12 rounded-xl bg-[#4A5B7C] hover:bg-[#3A4A68] text-white font-medium shadow-sm"
+        className="w-full h-12 rounded-xl bg-primary hover:bg-brand-hover text-primary-foreground font-medium shadow-sm"
       >
         Continue
       </Button>

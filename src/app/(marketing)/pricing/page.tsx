@@ -42,7 +42,7 @@ export default function PricingPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16 lg:py-24 flex flex-col gap-12 sm:gap-16">
       <div className="text-center flex flex-col gap-3">
-        <h1 className="text-3xl sm:text-4xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+        <h1 className="text-3xl sm:text-4xl font-bold font-serif text-brand">
           Simple, transparent pricing
         </h1>
         <p className="text-sm sm:text-base text-muted-foreground max-w-lg mx-auto leading-relaxed">
@@ -54,7 +54,7 @@ export default function PricingPage() {
         <Card className="rounded-2xl border-border p-6 sm:p-7 flex flex-col gap-6">
           <div className="flex flex-col gap-1">
             <h2 className="text-xl font-bold font-serif">Free</h2>
-            <p className="text-3xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+            <p className="text-3xl font-bold font-serif text-brand">
               $0 <span className="text-xs font-sans font-normal text-muted-foreground">no card required</span>
             </p>
             <p className="text-xs text-muted-foreground">Daily writing and weekly Third Person stories.</p>
@@ -62,7 +62,7 @@ export default function PricingPage() {
           <ul className="flex flex-col gap-2.5 flex-1">
             {FREE_ITEMS.map((item) => (
               <li key={item} className="flex items-start gap-2.5 text-sm">
-                <Check aria-hidden="true" className="w-4 h-4 text-[#436654] dark:text-[#A3C2B1] shrink-0 mt-0.5" />
+                <Check aria-hidden="true" className="w-4 h-4 text-success shrink-0 mt-0.5" />
                 <span>{item}</span>
               </li>
             ))}
@@ -77,7 +77,7 @@ export default function PricingPage() {
           </Button>
         </Card>
 
-        <Card className="rounded-2xl border-[#4A5B7C]/40 bg-gradient-to-br from-[#4A5B7C]/[0.05] to-[#B8A9C9]/[0.12] p-6 sm:p-7 flex flex-col gap-6">
+        <Card className="rounded-2xl border-brand/40 bg-gradient-to-br from-brand-soft/60 to-warm-soft/60 p-6 sm:p-7 flex flex-col gap-6">
           <div className="flex flex-col gap-1">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-xl font-bold font-serif">Premium</h2>
@@ -85,7 +85,7 @@ export default function PricingPage() {
                 Annual saves 33%
               </Badge>
             </div>
-            <p className="text-3xl font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+            <p className="text-3xl font-bold font-serif text-brand">
               $3.33{" "}
               <span className="text-xs font-sans font-normal text-muted-foreground">
                 / month ($39.99/yr or $4.99/mo)
@@ -96,7 +96,7 @@ export default function PricingPage() {
           <ul className="flex flex-col gap-2.5 flex-1">
             {PREMIUM_ITEMS.map((item) => (
               <li key={item} className="flex items-start gap-2.5 text-sm">
-                <Check aria-hidden="true" className="w-4 h-4 text-[#4A5B7C] dark:text-[#8FA1C4] shrink-0 mt-0.5" />
+                <Check aria-hidden="true" className="w-4 h-4 text-brand shrink-0 mt-0.5" />
                 <span>{item}</span>
               </li>
             ))}
@@ -104,7 +104,7 @@ export default function PricingPage() {
           <Button
             nativeButton={false}
             render={<Link href="/register" />}
-            className="w-full rounded-xl h-11 bg-[#4A5B7C] hover:bg-[#3A4A68] text-white"
+            className="w-full rounded-xl h-11 bg-primary hover:bg-brand-hover text-primary-foreground"
           >
             Start 7-Day Free Trial
           </Button>
@@ -112,7 +112,7 @@ export default function PricingPage() {
       </div>
 
       <section className="flex flex-col gap-4 max-w-2xl mx-auto w-full">
-        <h2 className="text-xl font-bold font-serif text-center text-[#4A5B7C] dark:text-[#8FA1C4]">
+        <h2 className="text-xl font-bold font-serif text-center text-brand">
           Questions about plans and privacy
         </h2>
         <div className="flex flex-col gap-3">

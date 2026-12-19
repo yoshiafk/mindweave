@@ -31,7 +31,7 @@ export function MoodChart({ data, range, onRangeChange }: MoodChartProps) {
   return (
     <Card className="rounded-2xl border-border p-4 flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+        <h3 className="text-sm font-semibold font-serif text-brand">
           Mood Over Time
         </h3>
         <div className="flex items-center gap-1 bg-muted/60 rounded-full p-0.5">
@@ -63,8 +63,8 @@ export function MoodChart({ data, range, onRangeChange }: MoodChartProps) {
             <AreaChart data={data} margin={{ top: 8, right: 8, left: -26, bottom: 0 }}>
               <defs>
                 <linearGradient id="mindweaveMoodFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#B8A9C9" stopOpacity={0.55} />
-                  <stop offset="95%" stopColor="#B8A9C9" stopOpacity={0.02} />
+                  <stop offset="5%" stopColor="var(--brand)" stopOpacity={0.32} />
+                  <stop offset="95%" stopColor="var(--brand)" stopOpacity={0.02} />
                 </linearGradient>
               </defs>
               <XAxis
@@ -98,12 +98,12 @@ export function MoodChart({ data, range, onRangeChange }: MoodChartProps) {
               <Area
                 type="monotone"
                 dataKey="score"
-                stroke="#4A5B7C"
+                stroke="var(--brand)"
                 strokeWidth={2.2}
                 fillOpacity={1}
                 fill="url(#mindweaveMoodFill)"
-                dot={{ r: 3, fill: "#4A5B7C", strokeWidth: 0 }}
-                activeDot={{ r: 5, fill: "#4A5B7C" }}
+                dot={{ r: 3.5, fill: "var(--brand)", strokeWidth: 0 }}
+                activeDot={{ r: 5, fill: "var(--warm)" }}
               />
             </AreaChart>
           </ResponsiveContainer>

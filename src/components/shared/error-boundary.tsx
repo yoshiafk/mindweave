@@ -24,7 +24,7 @@ export class ErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="flex flex-col items-center justify-center p-8 text-center gap-3 min-h-[240px]">
-          <h3 className="text-lg font-serif font-semibold text-[#4A5B7C] dark:text-[#8FA1C4]">
+          <h3 className="text-lg font-serif font-semibold text-brand">
             Something paused unexpectedly
           </h3>
           <p className="text-xs text-muted-foreground max-w-xs">

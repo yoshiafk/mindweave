@@ -140,7 +140,7 @@ export function AccountSettings() {
           <Button
             type="submit"
             disabled={savingName}
-            className="w-full rounded-xl bg-[#4A5B7C] hover:bg-[#3A4A68] text-white h-10 text-xs mt-1 gap-1.5"
+            className="w-full rounded-xl bg-primary hover:bg-brand-hover text-primary-foreground h-10 text-xs mt-1 gap-1.5"
           >
             {savingName && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             Save Profile

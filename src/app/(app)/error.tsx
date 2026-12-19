@@ -11,7 +11,7 @@ export default function AppError({
 }) {
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-8 text-center gap-3">
-      <h2 className="text-lg font-bold font-serif text-[#4A5B7C] dark:text-[#8FA1C4]">
+      <h2 className="text-lg font-bold font-serif text-brand">
         Could not open this space
       </h2>
       <p className="text-xs text-muted-foreground max-w-xs">

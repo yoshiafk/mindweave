@@ -1,5 +1,4 @@
 import { after, NextResponse } from "next/server";
-import { encode } from "next-auth/jwt";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { registerSchema } from "@/lib/validators/auth";
@@ -8,6 +7,7 @@ import { checkLoginRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/security";
 import { createVerificationToken } from "@/lib/email-verification";
 import { sendWelcomeVerificationEmail } from "@/lib/email";
+import { applySessionCookie, mintSessionCookie, type MintedSessionCookie } from "@/lib/session-cookie";
 
 export async function POST(req: Request) {
   try {
@@ -122,42 +122,21 @@ export async function POST(req: Request) {
     });
 
     // Mint the NextAuth JWT session cookie directly so the client skips a second signIn round-trip.
-    let sessionCookie: { name: string; value: string; secure: boolean; maxAge: number } | null = null;
-    const authSecret = process.env.AUTH_SECRET ?? process.env.NEXTAUTH_SECRET;
-    if (authSecret) {
-      try {
-        const configuredUrl = process.env.AUTH_URL ?? process.env.NEXTAUTH_URL;
-        const forwardedProto = req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
-        const useSecureCookies = configuredUrl
-          ? configuredUrl.startsWith("https://")
-          : forwardedProto === "https" || req.url.startsWith("https://");
-        const cookieName = useSecureCookies
-          ? "__Secure-authjs.session-token"
-          : "authjs.session-token";
-        const maxAge = 30 * 24 * 60 * 60;
-        const permissions = userRole.permissions.map((rp) => rp.permission.name);
-
-        const value = await encode({
-          secret: authSecret,
-          salt: cookieName,
-          maxAge,
-          token: {
-            sub: String(user.id),
-            id: String(user.id),
-            email: user.email,
-            name: user.name,
-            role: userRole.name,
-            subscriptionTier: user.subscriptionTier,
-            permissions,
-            isVerified: user.isVerified,
-            onboardingCompleted: user.onboardingCompleted,
-          },
-        });
-
-        sessionCookie = { name: cookieName, value, secure: useSecureCookies, maxAge };
-      } catch (encodeError) {
-        console.error("Failed to issue session cookie on registration:", encodeError);
-      }
+    let sessionCookie: MintedSessionCookie | null = null;
+    try {
+      const permissions = userRole.permissions.map((rp) => rp.permission.name);
+      sessionCookie = await mintSessionCookie(req, {
+        id: String(user.id),
+        email: user.email,
+        name: user.name,
+        role: userRole.name,
+        subscriptionTier: user.subscriptionTier,
+        permissions,
+        isVerified: user.isVerified,
+        onboardingCompleted: user.onboardingCompleted,
+      });
+    } catch (encodeError) {
+      console.error("Failed to issue session cookie on registration:", encodeError);
     }
 
     const response = NextResponse.json(
@@ -174,15 +153,7 @@ export async function POST(req: Request) {
       { status: 201 }
     );
 
-    if (sessionCookie) {
-      response.cookies.set(sessionCookie.name, sessionCookie.value, {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: sessionCookie.secure,
-        maxAge: sessionCookie.maxAge,
-      });
-    }
+    applySessionCookie(response, sessionCookie);
 
     return response;
   } catch (error) {

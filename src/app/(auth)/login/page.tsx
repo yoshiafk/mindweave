@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, Suspense } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
@@ -16,15 +16,10 @@ import { Label } from "@/components/ui/label";
 import { Loader2 } from "lucide-react";
 
 function LoginForm() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(false);
 
   const callbackUrl = sanitizeRedirectPath(searchParams.get("callbackUrl"), "/journal");
-
-  useEffect(() => {
-    router.prefetch(callbackUrl);
-  }, [router, callbackUrl]);
 
   const {
     register,
@@ -52,7 +47,7 @@ function LoginForm() {
         setIsLoading(false);
       } else {
         toast.success("Welcome back to MindWeave!");
-        router.replace(callbackUrl);
+        window.location.replace(callbackUrl);
       }
     } catch (error) {
       console.error("Login submission error:", error);

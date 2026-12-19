@@ -1,8 +1,9 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-helpers";
 import { completeOnboardingSchema } from "@/lib/validators/onboarding";
 import { logAudit } from "@/lib/audit";
+import { applySessionCookie, mintSessionCookie, type MintedSessionCookie } from "@/lib/session-cookie";
 
 export async function POST(req: Request) {
   const authResult = await requireAuth();
@@ -41,22 +42,46 @@ export async function POST(req: Request) {
       }),
     ]);
 
-    await logAudit({
-      userId,
-      action: "complete_onboarding",
-      resourceType: "user",
-      resourceId: userId,
-      status: "success",
+    after(async () => {
+      await logAudit({
+        userId,
+        action: "complete_onboarding",
+        resourceType: "user",
+        resourceId: userId,
+        status: "success",
+      });
     });
 
-    return NextResponse.json({
+    // Re-mint the session cookie directly with onboardingCompleted=true so navigation is instant.
+    let sessionCookie: MintedSessionCookie | null = null;
+    try {
+      sessionCookie = await mintSessionCookie(req, {
+        id: String(userId),
+        email: user.email ?? "",
+        name: user.name ?? "",
+        role: user.role,
+        subscriptionTier: user.subscriptionTier,
+        permissions: user.permissions,
+        isVerified: Boolean(user.isVerified),
+        onboardingCompleted: true,
+      });
+    } catch (encodeError) {
+      console.error("Failed to refresh session cookie after onboarding:", encodeError);
+    }
+
+    const response = NextResponse.json({
       success: true,
+      sessionUpdated: Boolean(sessionCookie),
       data: {
         onboardingCompleted: true,
         aiInvolvementLevel,
         journeyReason: journeyReason ?? null,
       },
     });
+
+    applySessionCookie(response, sessionCookie);
+
+    return response;
   } catch (error) {
     console.error("Onboarding completion error:", error);
     return NextResponse.json(

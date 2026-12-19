@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { signIn, useSession } from "next-auth/react";
+import { signIn } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -30,12 +30,7 @@ type ClientRegisterInput = z.infer<typeof clientRegisterSchema>;
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { update: updateSession } = useSession();
   const [isLoading, setIsLoading] = useState(false);
-
-  useEffect(() => {
-    router.prefetch("/onboarding");
-  }, [router]);
 
   const {
     register,
@@ -102,9 +97,8 @@ export default function RegisterPage() {
 
       if (result.signedIn) {
         redirecting = true;
-        // Refresh client session context in parallel while navigating immediately.
-        void updateSession();
-        router.replace("/onboarding");
+        // Full navigation crosses the auth-cookie boundary cleanly and avoids stale router redirect caches.
+        window.location.replace("/onboarding");
         return;
       }
 
@@ -120,7 +114,7 @@ export default function RegisterPage() {
         router.push("/login");
       } else {
         redirecting = true;
-        router.replace("/onboarding");
+        window.location.replace("/onboarding");
       }
     } catch (error) {
       console.error("Registration submission error:", error);

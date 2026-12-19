@@ -1,8 +1,11 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-helpers";
 import { getPolar, isPolarConfigured } from "@/lib/polar";
 import { logAudit } from "@/lib/audit";
+import { sendSubscriptionCanceledEmail } from "@/lib/email";
+
+const EMAIL_DEDUP_WINDOW_MS = 10 * 60 * 1000;
 
 export async function POST() {
   const authResult = await requireAuth();
@@ -10,7 +13,10 @@ export async function POST() {
   const userId = parseInt(authResult.user.id, 10);
 
   try {
-    const subscription = await prisma.subscription.findUnique({ where: { userId } });
+    const subscription = await prisma.subscription.findUnique({
+      where: { userId },
+      include: { user: { select: { email: true, name: true } } },
+    });
     if (!subscription || subscription.subscriptionTier === "free") {
       return NextResponse.json(
         { success: false, message: "No active paid subscription to cancel." },
@@ -38,12 +44,41 @@ export async function POST() {
       },
     });
 
-    await logAudit({
-      userId,
-      action: "cancel_subscription",
-      resourceType: "subscription",
-      resourceId: updated.id,
-      status: "success",
+    const shouldEmail = !subscription.cancelAtPeriodEnd && Boolean(subscription.user?.email);
+
+    after(async () => {
+      await logAudit({
+        userId,
+        action: "cancel_subscription",
+        resourceType: "subscription",
+        resourceId: updated.id,
+        status: "success",
+      });
+
+      if (shouldEmail && subscription.user) {
+        const recentEmail = await prisma.auditLog.findFirst({
+          where: {
+            userId,
+            action: "email_subscription_canceled",
+            createdAt: { gte: new Date(Date.now() - EMAIL_DEDUP_WINDOW_MS) },
+          },
+          select: { id: true },
+        });
+        if (!recentEmail) {
+          await logAudit({
+            userId,
+            action: "email_subscription_canceled",
+            resourceType: "subscription",
+            resourceId: updated.id,
+            status: "success",
+          });
+          await sendSubscriptionCanceledEmail({
+            to: subscription.user.email,
+            name: subscription.user.name,
+            accessUntilDate: updated.currentPeriodEnd,
+          });
+        }
+      }
     });
 
     return NextResponse.json({

@@ -9,7 +9,7 @@ export const proxy = auth((req) => {
   const { pathname } = req.nextUrl;
 
   const isAuthPage = ["/login", "/register", "/forgot-password", "/reset-password"].includes(pathname);
-  const isPublicPage = ["/", "/pricing", "/offline"].includes(pathname);
+  const isPublicPage = ["/", "/pricing", "/offline", "/verify-email"].includes(pathname);
   const isApiRoute = pathname.startsWith("/api");
   const isOnboardingPage = pathname.startsWith("/onboarding");
 

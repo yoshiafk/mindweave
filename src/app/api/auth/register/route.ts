@@ -6,6 +6,8 @@ import { registerSchema } from "@/lib/validators/auth";
 import { logAudit } from "@/lib/audit";
 import { checkLoginRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/security";
+import { createVerificationToken } from "@/lib/email-verification";
+import { sendWelcomeVerificationEmail } from "@/lib/email";
 
 export async function POST(req: Request) {
   try {
@@ -63,6 +65,7 @@ export async function POST(req: Request) {
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
+    const verification = createVerificationToken();
     const user = await prisma.user.create({
       data: {
         email: normalizedEmail,
@@ -72,6 +75,7 @@ export async function POST(req: Request) {
         subscriptionTier: "free",
         isActive: true,
         isVerified: false,
+        verificationToken: verification.storedValue,
         onboardingCompleted: false,
         lastLogin: new Date(),
         preferences: {
@@ -99,15 +103,22 @@ export async function POST(req: Request) {
       },
     });
 
-    // Defer audit logging so the HTTP response and redirect happen immediately.
+    // Defer audit logging and welcome email so registration redirects immediately.
     after(async () => {
-      await logAudit({
-        userId: user.id,
-        action: "register",
-        resourceType: "user",
-        resourceId: user.id,
-        status: "success",
-      });
+      await Promise.all([
+        logAudit({
+          userId: user.id,
+          action: "register",
+          resourceType: "user",
+          resourceId: user.id,
+          status: "success",
+        }),
+        sendWelcomeVerificationEmail({
+          to: user.email,
+          name: user.name,
+          token: verification.rawToken,
+        }),
+      ]);
     });
 
     // Mint the NextAuth JWT session cookie directly so the client skips a second signIn round-trip.

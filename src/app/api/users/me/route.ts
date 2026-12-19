@@ -1,7 +1,8 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-helpers";
 import { logAudit } from "@/lib/audit";
+import { sendAccountClosedEmail } from "@/lib/email";
 import { z } from "zod";
 
 const updateProfileSchema = z.object({
@@ -132,6 +133,11 @@ export async function DELETE(req: Request) {
       );
     }
 
+    const existingUser = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true, name: true },
+    });
+
     await logAudit({
       userId,
       action: "delete_account",
@@ -141,6 +147,15 @@ export async function DELETE(req: Request) {
     });
 
     await prisma.user.delete({ where: { id: userId } });
+
+    if (existingUser) {
+      after(async () => {
+        await sendAccountClosedEmail({
+          to: existingUser.email,
+          name: existingUser.name,
+        });
+      });
+    }
 
     return NextResponse.json({
       success: true,

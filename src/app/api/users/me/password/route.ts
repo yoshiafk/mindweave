@@ -1,10 +1,11 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/auth-helpers";
 import { changePasswordSchema } from "@/lib/validators/auth";
 import { logAudit } from "@/lib/audit";
 import { checkLoginRateLimit } from "@/lib/rate-limit";
+import { sendPasswordChangedEmail } from "@/lib/email";
 
 export async function PUT(req: Request) {
   try {
@@ -70,12 +71,20 @@ export async function PUT(req: Request) {
       data: { passwordHash: newHashedPassword },
     });
 
-    await logAudit({
-      userId: dbUser.id,
-      action: "change_password",
-      resourceType: "user",
-      resourceId: dbUser.id,
-      status: "success",
+    after(async () => {
+      await Promise.all([
+        logAudit({
+          userId: dbUser.id,
+          action: "change_password",
+          resourceType: "user",
+          resourceId: dbUser.id,
+          status: "success",
+        }),
+        sendPasswordChangedEmail({
+          to: dbUser.email,
+          name: dbUser.name,
+        }),
+      ]);
     });
 
     return NextResponse.json({

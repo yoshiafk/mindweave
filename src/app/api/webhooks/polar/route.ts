@@ -6,6 +6,12 @@ import {
   normalizePolarSubscription,
 } from "@/lib/billing";
 import { PolarSignatureError, verifyPolarWebhook } from "@/lib/polar-webhook";
+import {
+  sendSubscriptionCanceledEmail,
+  sendSubscriptionEndedEmail,
+} from "@/lib/email";
+
+const EMAIL_DEDUP_WINDOW_MS = 10 * 60 * 1000;
 
 export async function POST(req: Request) {
   const webhookSecret = process.env.POLAR_WEBHOOK_SECRET?.trim();
@@ -45,6 +51,7 @@ export async function POST(req: Request) {
         const sub = normalizePolarSubscription(event.data);
         const existing = await prisma.subscription.findFirst({
           where: { paymentProviderId: sub.id },
+          include: { user: { select: { email: true, name: true } } },
         });
         if (!existing) break;
 
@@ -55,6 +62,31 @@ export async function POST(req: Request) {
             cancelledAt: sub.canceledAt ?? new Date(),
           },
         });
+
+        if (!existing.cancelAtPeriodEnd && existing.user?.email) {
+          const recentEmail = await prisma.auditLog.findFirst({
+            where: {
+              userId: existing.userId,
+              action: "email_subscription_canceled",
+              createdAt: { gte: new Date(Date.now() - EMAIL_DEDUP_WINDOW_MS) },
+            },
+            select: { id: true },
+          });
+          if (!recentEmail) {
+            await logAudit({
+              userId: existing.userId,
+              action: "email_subscription_canceled",
+              resourceType: "subscription",
+              resourceId: existing.id,
+              status: "success",
+            });
+            await sendSubscriptionCanceledEmail({
+              to: existing.user.email,
+              name: existing.user.name,
+              accessUntilDate: sub.currentPeriodEnd ?? existing.currentPeriodEnd,
+            });
+          }
+        }
         break;
       }
 
@@ -89,6 +121,13 @@ export async function POST(req: Request) {
           resourceType: "subscription",
           status: "success",
         });
+
+        if (existing.status !== "cancelled" && existing.user.email) {
+          await sendSubscriptionEndedEmail({
+            to: existing.user.email,
+            name: existing.user.name,
+          });
+        }
         break;
       }
 

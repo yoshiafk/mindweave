@@ -10,6 +10,7 @@ const querySchema = z.object({
   q: z.string().optional(),
   tier: z.enum(["free", "premium", "master"]).optional(),
   active: z.enum(["true", "false"]).optional(),
+  verified: z.enum(["true", "false"]).optional(),
 });
 
 export async function GET(req: NextRequest) {
@@ -22,10 +23,11 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ success: false, message: "Invalid query" }, { status: 400 });
   }
 
-  const { page, limit, q, tier, active } = parsed.data;
+  const { page, limit, q, tier, active, verified } = parsed.data;
   const where = {
     ...(tier ? { subscriptionTier: tier } : {}),
     ...(active !== undefined ? { isActive: active === "true" } : {}),
+    ...(verified !== undefined ? { isVerified: verified === "true" } : {}),
     ...(q
       ? {
           OR: [
@@ -50,6 +52,7 @@ export async function GET(req: NextRequest) {
           name: true,
           subscriptionTier: true,
           isActive: true,
+          isVerified: true,
           lastLogin: true,
           createdAt: true,
           role: { select: { name: true } },

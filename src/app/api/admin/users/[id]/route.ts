@@ -9,6 +9,7 @@ const updateUserSchema = z.object({
   subscriptionTier: z.enum(["free", "premium", "master"]).optional(),
   roleName: z.enum(["user", "premium_user", "master"]).optional(),
   isActive: z.boolean().optional(),
+  isVerified: z.boolean().optional(),
 });
 
 export async function PUT(
@@ -50,6 +51,8 @@ export async function PUT(
       subscriptionTier?: string;
       roleId?: number;
       isActive?: boolean;
+      isVerified?: boolean;
+      verificationToken?: string | null;
     } = {};
 
     if (parsed.data.subscriptionTier !== undefined) {
@@ -57,6 +60,12 @@ export async function PUT(
     }
     if (parsed.data.isActive !== undefined) {
       updateData.isActive = parsed.data.isActive;
+    }
+    if (parsed.data.isVerified !== undefined) {
+      updateData.isVerified = parsed.data.isVerified;
+      if (parsed.data.isVerified) {
+        updateData.verificationToken = null;
+      }
     }
     if (parsed.data.roleName) {
       const role = await prisma.role.findUnique({ where: { name: parsed.data.roleName } });
@@ -75,6 +84,7 @@ export async function PUT(
         name: true,
         subscriptionTier: true,
         isActive: true,
+        isVerified: true,
         role: { select: { name: true } },
       },
     });

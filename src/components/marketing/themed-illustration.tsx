@@ -1,5 +1,6 @@
 import React from "react";
 import { cn } from "@/lib/utils";
+import { AnimatedIllustration } from "@/components/marketing/animated-illustration";
 
 export type IllustrationName =
   | "hero-reading"
@@ -11,6 +12,7 @@ interface ThemedIllustrationProps {
   name: IllustrationName;
   alt: string;
   priority?: boolean;
+  animated?: boolean;
   className?: string;
 }
 
@@ -22,8 +24,20 @@ export function ThemedIllustration({
   name,
   alt,
   priority = false,
+  animated = true,
   className,
 }: ThemedIllustrationProps) {
+  if (animated) {
+    return (
+      <AnimatedIllustration
+        name={name}
+        alt={alt}
+        priority={priority}
+        className={className}
+      />
+    );
+  }
+
   const sharedProps = {
     width: 1024,
     height: 768,

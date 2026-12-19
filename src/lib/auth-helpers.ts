@@ -5,14 +5,18 @@ import type { Permission } from "@/config/permissions";
 
 /**
  * Get the current authenticated user from the server session.
- * Role, tier and permissions are re-read from the database so upgrades and
- * downgrades apply immediately instead of waiting for the JWT to be reissued.
- * Use in Server Components, API routes, and Server Actions.
+ * By default trusts the session (which syncs from Prisma every 30s in auth.ts)
+ * to avoid a redundant 4-table JOIN on every API request. Pass `{ fresh: true }`
+ * on billing or admin endpoints that must read live database permissions.
  */
-export async function getCurrentUser() {
+export async function getCurrentUser(options?: { fresh?: boolean }) {
   const session = await auth();
   const sessionUser = session?.user;
   if (!sessionUser) return null;
+
+  if (!options?.fresh) {
+    return sessionUser;
+  }
 
   const id = parseInt(sessionUser.id, 10);
   if (Number.isNaN(id)) return sessionUser;
@@ -74,8 +78,11 @@ export function hasAllPermissions(
  * const { user } = result;
  * ```
  */
-export async function requireAuth(requiredPermissions?: Permission[]) {
-  const user = await getCurrentUser();
+export async function requireAuth(
+  requiredPermissions?: Permission[],
+  options?: { fresh?: boolean }
+) {
+  const user = await getCurrentUser(options);
 
   if (!user) {
     return {

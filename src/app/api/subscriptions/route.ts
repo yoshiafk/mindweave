@@ -4,7 +4,7 @@ import { requireAuth } from "@/lib/auth-helpers";
 import { isPolarConfigured, PLANS } from "@/lib/polar";
 
 export async function GET() {
-  const authResult = await requireAuth();
+  const authResult = await requireAuth(undefined, { fresh: true });
   if ("error" in authResult) return authResult.error;
   const userId = parseInt(authResult.user.id, 10);
 

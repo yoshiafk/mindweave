@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
@@ -21,6 +21,10 @@ function LoginForm() {
   const [isLoading, setIsLoading] = useState(false);
 
   const callbackUrl = sanitizeRedirectPath(searchParams.get("callbackUrl"), "/journal");
+
+  useEffect(() => {
+    router.prefetch(callbackUrl);
+  }, [router, callbackUrl]);
 
   const {
     register,
@@ -45,15 +49,14 @@ function LoginForm() {
 
       if (res?.error) {
         toast.error("Invalid email or password. Please try again.");
+        setIsLoading(false);
       } else {
         toast.success("Welcome back to MindWeave!");
-        router.push(callbackUrl);
-        router.refresh();
+        router.replace(callbackUrl);
       }
     } catch (error) {
       console.error("Login submission error:", error);
       toast.error("Something went wrong. Please try again.");
-    } finally {
       setIsLoading(false);
     }
   };
@@ -115,7 +118,7 @@ function LoginForm() {
           <Button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-primary hover:bg-primary/95 text-white font-medium font-sans h-[50px] text-base rounded-lg transition-colors flex items-center justify-center gap-2"
+            className="w-full bg-primary hover:bg-brand-hover text-primary-foreground font-medium font-sans h-[50px] text-base rounded-lg transition-colors flex items-center justify-center gap-2"
           >
             {isLoading ? (
               <>

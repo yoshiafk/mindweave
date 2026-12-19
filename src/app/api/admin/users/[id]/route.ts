@@ -15,7 +15,7 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const authResult = await requireAuth([PERMISSIONS.ADMIN_ACCESS]);
+  const authResult = await requireAuth([PERMISSIONS.ADMIN_ACCESS], { fresh: true });
   if ("error" in authResult) return authResult.error;
   const adminId = parseInt(authResult.user.id, 10);
 

@@ -13,7 +13,7 @@ const querySchema = z.object({
 });
 
 export async function GET(req: NextRequest) {
-  const authResult = await requireAuth([PERMISSIONS.ADMIN_ACCESS]);
+  const authResult = await requireAuth([PERMISSIONS.ADMIN_ACCESS], { fresh: true });
   if ("error" in authResult) return authResult.error;
 
   const { searchParams } = new URL(req.url);

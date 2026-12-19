@@ -172,13 +172,19 @@ export async function POST(req: NextRequest) {
     const newlyAchieved = await checkAndCreateMilestones(userId);
     const milestoneUnlocked = newlyAchieved[0] ?? null;
 
-    // Log audit trail
-    await logAudit({
-      userId,
-      action: "create_entry",
-      resourceType: "journal_entry",
-      resourceId: entry.id,
-      status: "success",
+    // Defer audit log so saving an entry returns immediately
+    after(async () => {
+      try {
+        await logAudit({
+          userId,
+          action: "create_entry",
+          resourceType: "journal_entry",
+          resourceId: entry.id,
+          status: "success",
+        });
+      } catch (auditError) {
+        console.error("Deferred create_entry audit failed:", auditError);
+      }
     });
 
     // Schedule background AI reflection only when finalized and permitted

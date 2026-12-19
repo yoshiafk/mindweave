@@ -4,7 +4,7 @@ import { requireAuth } from "@/lib/auth-helpers";
 import { PERMISSIONS } from "@/config/permissions";
 
 export async function GET() {
-  const authResult = await requireAuth([PERMISSIONS.ADMIN_ACCESS]);
+  const authResult = await requireAuth([PERMISSIONS.ADMIN_ACCESS], { fresh: true });
   if ("error" in authResult) return authResult.error;
 
   try {

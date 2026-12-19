@@ -169,6 +169,7 @@ async function main() {
     create: {
       userId: masterUser.id,
       aiInvolvementLevel: "full",
+      theme: "light",
     },
   });
 

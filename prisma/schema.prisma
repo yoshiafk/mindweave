@@ -257,7 +257,7 @@ model UserPreference {
   notificationDailyReminder Boolean  @default(true) @map("notification_daily_reminder")
   notificationTime          String   @default("20:00") @map("notification_time")
   notificationWeeklyStory   Boolean  @default(true) @map("notification_weekly_story")
-  theme                     String   @default("system")
+  theme                     String   @default("light")
   textSize                  String   @default("medium") @map("text_size")
   weeklyStoryDay            String   @default("sunday") @map("weekly_story_day")
   narrativeStylePreference  String   @default("third_person") @map("narrative_style_preference")

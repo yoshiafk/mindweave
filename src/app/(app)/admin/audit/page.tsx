@@ -9,6 +9,7 @@ import { PERMISSIONS } from "@/config/permissions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PageHeader, PageShell, StatusBadge } from "@/components/design-system";
+import { AdminAccessDenied } from "@/components/admin/admin-access-denied";
 
 interface AuditLogEntry {
   id: number;
@@ -81,11 +82,7 @@ export default function AdminAuditPage() {
 
   if (!canAccess) {
     return (
-      <PageShell width="workspace">
-        <Card className="rounded-2xl border-border p-8 text-center text-sm text-muted-foreground shadow-none">
-          Admin access is required to view audit logs.
-        </Card>
-      </PageShell>
+      <AdminAccessDenied message="Admin access is required to view audit logs." />
     );
   }
 

@@ -8,6 +8,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { PERMISSIONS } from "@/config/permissions";
 import { Card } from "@/components/ui/card";
 import { PageHeader, PageShell, StatTile, StatusBadge } from "@/components/design-system";
+import { AdminAccessDenied } from "@/components/admin/admin-access-denied";
 
 interface AdminStats {
   totalUsers: number;
@@ -75,11 +76,7 @@ export default function AdminOverviewPage() {
 
   if (!canAccess) {
     return (
-      <PageShell width="workspace">
-        <Card className="rounded-2xl border-border p-8 text-center text-sm text-muted-foreground shadow-none">
-          Admin access is required to view this console.
-        </Card>
-      </PageShell>
+      <AdminAccessDenied message="Admin access is required to view this console." />
     );
   }
 

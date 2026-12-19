@@ -113,7 +113,7 @@ export default function AdminUsersPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search name or email..."
-            className="pl-8 text-xs h-9"
+            className="pl-8 text-base md:text-xs h-9"
           />
         </div>
         <Button type="submit" size="sm" variant="outline" className="h-9 text-xs">

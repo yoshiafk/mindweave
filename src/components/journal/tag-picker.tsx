@@ -3,6 +3,7 @@
 import React, { useRef } from "react";
 import { JOURNAL_TAGS } from "@/types";
 import { Badge } from "@/components/ui/badge";
+import { triggerHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
 interface TagPickerProps {
@@ -19,6 +20,7 @@ export function TagPicker({
   const containerRef = useRef<HTMLDivElement>(null);
 
   const handleTagToggle = (tag: string) => {
+    triggerHaptic("light");
     if (selectedTags.includes(tag)) {
       onChange(selectedTags.filter((t) => t !== tag));
     } else {
@@ -56,7 +58,7 @@ export function TagPicker({
               key={tag}
               type="button"
               onClick={() => handleTagToggle(tag)}
-              className="focus:outline-none shrink-0"
+              className="focus:outline-none shrink-0 active:scale-95 transition-transform duration-150 touch-manipulation"
             >
               <Badge
                 className={cn(

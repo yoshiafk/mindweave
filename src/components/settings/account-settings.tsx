@@ -116,7 +116,7 @@ export function AccountSettings() {
           <h3 className="text-sm font-semibold">Your Profile</h3>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="account-email" className="text-xs text-muted-foreground">Email</Label>
-            <Input id="account-email" value={profile?.email || ""} disabled className="text-sm opacity-70" />
+            <Input id="account-email" value={profile?.email || ""} disabled className="text-base md:text-sm opacity-70" />
           </div>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="account-name" className="text-xs text-muted-foreground">Display Name</Label>
@@ -126,7 +126,7 @@ export function AccountSettings() {
               onChange={(e) => setName(e.target.value)}
               minLength={2}
               required
-              className="text-sm"
+              className="text-base md:text-sm"
             />
           </div>
           {profile && (

@@ -93,7 +93,11 @@ export default function InsightsPage() {
         </Button>
       </div>
 
-      <StreakCard current={stats.streaks.current} longest={stats.streaks.longest} />
+      <StreakCard
+        current={stats.streaks.current}
+        longest={stats.streaks.longest}
+        recentDays={stats.streaks.recentDays}
+      />
 
       {stats.distinctDays < 7 && (
         <Card className="rounded-2xl border-dashed border-border p-4 flex flex-col gap-2 bg-muted/30">

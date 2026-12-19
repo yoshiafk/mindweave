@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Check, ArrowLeft, Maximize2, Minimize2, Loader2 } from "lucide-react";
 import { format } from "date-fns";
 import { type Mood, type JournalEntry } from "@/types";
+import { triggerHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
 interface EntryEditorProps {
@@ -86,13 +87,13 @@ export function EntryEditor({
       StarterKit,
       Placeholder.configure({
         placeholder: "How are you feeling? Type your heart out...",
-        emptyEditorClass: "is-editor-empty before:content-[attr(data-placeholder)] before:text-neutral-400 dark:before:text-neutral-600 before:absolute before:left-0 before:pointer-events-none font-serif italic text-sm",
+        emptyEditorClass: "is-editor-empty before:content-[attr(data-placeholder)] before:text-neutral-400 dark:before:text-neutral-600 before:absolute before:left-0 before:pointer-events-none font-serif italic text-[16px] sm:text-[17px] leading-[1.75]",
       }),
     ],
     content: initialContent || "",
     editorProps: {
       attributes: {
-        class: "focus:outline-none min-h-[300px] max-h-[500px] overflow-y-auto font-serif text-sm leading-relaxed text-neutral-800 dark:text-neutral-200 relative",
+        class: "focus:outline-none min-h-[260px] flex-1 overflow-y-auto scroll-pb-24 font-serif text-[16px] sm:text-[17px] leading-[1.75] text-neutral-800 dark:text-neutral-200 relative",
       },
     },
   });
@@ -187,6 +188,7 @@ export function EntryEditor({
 
   const handleDoneClick = () => {
     if (!editor || editor.getText().trim().length === 0) return;
+    triggerHaptic("light");
     // Open post-writing emotional check-in
     setShowMoodCheckIn(true);
   };
@@ -222,6 +224,7 @@ export function EntryEditor({
         });
         finalEntry = res.data;
       }
+      triggerHaptic("success");
       onSuccess(finalEntry);
     } catch (err) {
       console.error("Final save failed:", err);
@@ -281,7 +284,10 @@ export function EntryEditor({
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => setIsFullScreen(!isFullScreen)}
+            onClick={() => {
+              triggerHaptic("light");
+              setIsFullScreen(!isFullScreen);
+            }}
             className="min-h-11 min-w-11 flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition-colors text-muted-foreground hover:text-foreground"
             aria-label={isFullScreen ? "Exit focus mode" : "Enter focus mode"}
           >

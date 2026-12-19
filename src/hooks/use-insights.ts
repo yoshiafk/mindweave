@@ -3,11 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { MilestoneItem, Mood, PatternInsightItem } from "@/types";
 import type { MonthlyReportResult } from "@/lib/ai/report-generator";
+import type { RecentRhythmDay } from "@/lib/streaks";
 
 export interface InsightsStatsData {
   totalEntries: number;
   distinctDays: number;
-  streaks: { current: number; longest: number };
+  streaks: { current: number; longest: number; recentDays?: RecentRhythmDay[] };
   wordCount: { total: number; average: number };
   volume: { week: number; month: number };
   moodDistribution: Record<string, number>;
@@ -19,7 +20,8 @@ export function useInsightsStats(range: "7d" | "30d" | "90d" = "30d") {
   return useQuery<InsightsStatsData>({
     queryKey: ["entry-stats", range],
     queryFn: async () => {
-      const res = await fetch(`/api/entries/stats?range=${range}`);
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+      const res = await fetch(`/api/entries/stats?range=${range}&tz=${encodeURIComponent(tz)}`);
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || "Failed to load stats");
       return data.data;

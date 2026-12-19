@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/lib/auth-helpers";
 import prisma from "@/lib/prisma";
+import { calculateWritingRhythm, parseUtcDate, toUtcDateString } from "@/lib/streaks";
 import { MOOD_SCORES, type Mood } from "@/types";
 
 /**
@@ -17,6 +18,7 @@ export async function GET(request: Request) {
   const rangeDays = rangeParam === "7d" ? 7 : rangeParam === "90d" ? 90 : 30;
 
   const timezone =
+    searchParams.get("tz")?.trim() ||
     request.headers.get("x-vercel-ip-timezone") ||
     Intl.DateTimeFormat().resolvedOptions().timeZone ||
     "UTC";
@@ -35,80 +37,18 @@ export async function GET(request: Request) {
     });
 
     const totalEntries = entries.length;
-
-    const getUTCDateString = (d: Date) => {
-      const year = d.getUTCFullYear();
-      const month = String(d.getUTCMonth() + 1).padStart(2, "0");
-      const day = String(d.getUTCDate()).padStart(2, "0");
-      return `${year}-${month}-${day}`;
-    };
-
-    const parseUTCDate = (dateStr: string) => {
-      const [year, month, day] = dateStr.split("-").map(Number);
-      return new Date(Date.UTC(year, month - 1, day));
-    };
-
-    const getTodayDateString = (tz: string) => {
-      try {
-        return new Intl.DateTimeFormat("en-CA", {
-          timeZone: tz,
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit",
-        }).format(new Date());
-      } catch {
-        return getUTCDateString(new Date());
-      }
-    };
-
-    const uniqueDates = Array.from(
-      new Set(entries.map((e) => getUTCDateString(e.entryDate)))
-    ).sort((a, b) => b.localeCompare(a));
-
-    let currentStreak = 0;
-    let longestStreak = 0;
-
-    const todayStr = getTodayDateString(timezone);
-    const yesterdayDate = parseUTCDate(todayStr);
-    yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
-    const yesterdayStr = getUTCDateString(yesterdayDate);
-
-    const wroteToday = uniqueDates.includes(todayStr);
-    const wroteYesterday = uniqueDates.includes(yesterdayStr);
-
-    if (wroteToday || wroteYesterday) {
-      const checkDate = parseUTCDate(wroteToday ? todayStr : yesterdayStr);
-      let checkStr = getUTCDateString(checkDate);
-      while (uniqueDates.includes(checkStr)) {
-        currentStreak++;
-        checkDate.setUTCDate(checkDate.getUTCDate() - 1);
-        checkStr = getUTCDateString(checkDate);
-      }
-    }
-
-    const ascendingDates = [...uniqueDates].reverse();
-    if (ascendingDates.length > 0) {
-      let tempStreak = 1;
-      longestStreak = 1;
-      for (let i = 1; i < ascendingDates.length; i++) {
-        const prev = parseUTCDate(ascendingDates[i - 1]);
-        const curr = parseUTCDate(ascendingDates[i]);
-        const diffDays = Math.ceil(
-          Math.abs(curr.getTime() - prev.getTime()) / (1000 * 60 * 60 * 24)
-        );
-        if (diffDays === 1) tempStreak++;
-        else if (diffDays > 1) tempStreak = 1;
-        if (tempStreak > longestStreak) longestStreak = tempStreak;
-      }
-    }
-    if (currentStreak > longestStreak) longestStreak = currentStreak;
+    const rhythm = calculateWritingRhythm(
+      entries.map((e) => e.entryDate),
+      timezone
+    );
+    const { current: currentStreak, longest: longestStreak, distinctDays, todayStr, recentDays } = rhythm;
 
     const totalWords = entries.reduce((sum, e) => sum + (e.wordCount || 0), 0);
     const averageWordsPerEntry = totalEntries > 0 ? Math.round(totalWords / totalEntries) : 0;
 
-    const sevenDaysAgo = parseUTCDate(todayStr);
+    const sevenDaysAgo = parseUtcDate(todayStr);
     sevenDaysAgo.setUTCDate(sevenDaysAgo.getUTCDate() - 7);
-    const thirtyDaysAgo = parseUTCDate(todayStr);
+    const thirtyDaysAgo = parseUtcDate(todayStr);
     thirtyDaysAgo.setUTCDate(thirtyDaysAgo.getUTCDate() - 30);
 
     const entriesThisWeek = entries.filter((e) => e.entryDate >= sevenDaysAgo).length;
@@ -141,7 +81,7 @@ export async function GET(request: Request) {
       .slice(0, 8);
 
     // Mood timeline for charts within selected range
-    const rangeCutoff = parseUTCDate(todayStr);
+    const rangeCutoff = parseUtcDate(todayStr);
     rangeCutoff.setUTCDate(rangeCutoff.getUTCDate() - rangeDays);
 
     const moodTimeline = entries
@@ -151,7 +91,7 @@ export async function GET(request: Request) {
         const moodKey = (e.moodAfter || e.moodBefore || "okay") as Mood;
         const score = MOOD_SCORES[moodKey] ?? 3;
         return {
-          date: getUTCDateString(e.entryDate),
+          date: toUtcDateString(e.entryDate),
           mood: moodKey,
           score,
         };
@@ -161,10 +101,11 @@ export async function GET(request: Request) {
       success: true,
       data: {
         totalEntries,
-        distinctDays: uniqueDates.length,
+        distinctDays,
         streaks: {
           current: currentStreak,
           longest: longestStreak,
+          recentDays,
         },
         wordCount: {
           total: totalWords,

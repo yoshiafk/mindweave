@@ -4,6 +4,7 @@ import React from "react";
 import { useTheme } from "next-themes";
 import { Monitor, Moon, Sun, Type } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { triggerHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 import type { TextSize, ThemePreference, UserPreferencesData } from "@/types";
 import type { UpdatePreferencesInput } from "@/lib/validators/preferences";
@@ -29,11 +30,13 @@ export function AppearanceSettings({ preferences, onUpdate }: AppearanceSettings
   const { setTheme } = useTheme();
 
   const handleTheme = (theme: ThemePreference) => {
+    triggerHaptic("light");
     setTheme(theme);
     onUpdate({ theme });
   };
 
   const handleTextSize = (textSize: TextSize) => {
+    triggerHaptic("light");
     document.documentElement.setAttribute("data-text-size", textSize);
     onUpdate({ textSize });
   };
@@ -51,7 +54,7 @@ export function AppearanceSettings({ preferences, onUpdate }: AppearanceSettings
                 type="button"
                 onClick={() => handleTheme(value)}
                 className={cn(
-                  "flex flex-col items-center gap-1.5 py-2.5 rounded-xl border text-xs font-medium transition-all",
+                  "flex flex-col items-center gap-1.5 py-2.5 rounded-xl border text-xs font-medium transition-all duration-150 active:scale-[0.97] touch-manipulation",
                   active
                     ? "bg-[#4A5B7C]/10 border-[#4A5B7C] text-[#4A5B7C] dark:bg-[#8FA1C4]/15 dark:border-[#8FA1C4] dark:text-[#8FA1C4]"
                     : "border-border text-muted-foreground hover:border-[#4A5B7C]/40"
@@ -79,7 +82,7 @@ export function AppearanceSettings({ preferences, onUpdate }: AppearanceSettings
                 type="button"
                 onClick={() => handleTextSize(value)}
                 className={cn(
-                  "py-2 rounded-xl border text-xs font-medium transition-all",
+                  "py-2 rounded-xl border text-xs font-medium transition-all duration-150 active:scale-[0.97] touch-manipulation",
                   active
                     ? "bg-[#4A5B7C]/10 border-[#4A5B7C] text-[#4A5B7C] dark:bg-[#8FA1C4]/15 dark:border-[#8FA1C4] dark:text-[#8FA1C4]"
                     : "border-border text-muted-foreground hover:border-[#4A5B7C]/40"

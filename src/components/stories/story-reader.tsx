@@ -19,6 +19,7 @@ import {
 import { EmotionalJourney } from "@/components/stories/emotional-journey";
 import { StoryStylePicker } from "@/components/stories/story-style-picker";
 import { useGenerateStory, useToggleFavorite } from "@/hooks/use-stories";
+import { triggerHaptic } from "@/lib/haptics";
 import {
   NARRATIVE_STYLE_CONFIG,
   type EmotionalJourneyPoint,
@@ -53,6 +54,7 @@ export function StoryReader({ story }: StoryReaderProps) {
     .filter(Boolean);
 
   const handleToggleFavorite = async () => {
+    triggerHaptic("selection");
     try {
       await toggleFavorite.mutateAsync(story.id);
     } catch (error) {
@@ -68,6 +70,7 @@ export function StoryReader({ story }: StoryReaderProps) {
         narrativeStyle: regenStyle,
       });
       setRegenOpen(false);
+      triggerHaptic("success");
       toast.success("A new version of your story has been woven.");
       router.push(`/stories/${newStory.id}`);
     } catch (error) {

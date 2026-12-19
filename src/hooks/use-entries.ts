@@ -63,7 +63,8 @@ export function useEntryStats() {
   return useQuery({
     queryKey: ["entry-stats"],
     queryFn: async () => {
-      const res = await fetch("/api/entries/stats");
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+      const res = await fetch(`/api/entries/stats?tz=${encodeURIComponent(tz)}`);
       const data = await res.json();
 
       if (!res.ok) {
@@ -99,6 +100,7 @@ export function useCreateEntry() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["entries"] });
       queryClient.invalidateQueries({ queryKey: ["entry-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["milestones"] });
     },
   });
 }
@@ -128,6 +130,7 @@ export function useUpdateEntry() {
       queryClient.invalidateQueries({ queryKey: ["entries"] });
       queryClient.invalidateQueries({ queryKey: ["entry", variables.id] });
       queryClient.invalidateQueries({ queryKey: ["entry-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["milestones"] });
     },
   });
 }
@@ -155,6 +158,7 @@ export function useDeleteEntry() {
       queryClient.invalidateQueries({ queryKey: ["entries"] });
       queryClient.invalidateQueries({ queryKey: ["entry", id] });
       queryClient.invalidateQueries({ queryKey: ["entry-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["milestones"] });
     },
   });
 }

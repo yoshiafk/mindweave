@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { triggerHaptic } from "@/lib/haptics";
 
 interface ConfirmDeleteDialogProps {
   open: boolean;
@@ -47,6 +48,7 @@ export function ConfirmDeleteDialog({
 
   const handleConfirm = async () => {
     if (!canConfirm || isLoading) return;
+    triggerHaptic("warning");
     await onConfirm();
     setTyped("");
   };
@@ -75,7 +77,7 @@ export function ConfirmDeleteDialog({
               onChange={(e) => setTyped(e.target.value)}
               placeholder={confirmationText}
               autoComplete="off"
-              className="text-sm"
+              className="text-base md:text-sm"
             />
           </div>
         )}

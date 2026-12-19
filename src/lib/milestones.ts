@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { calculateWritingRhythm } from "@/lib/streaks";
 
 interface UserMilestoneStats {
   totalEntries: number;
@@ -60,33 +61,7 @@ const MILESTONE_DEFINITIONS: MilestoneDef[] = [
 ];
 
 function computeCurrentStreak(entryDates: Date[]): number {
-  if (entryDates.length === 0) return 0;
-
-  const toDateStr = (d: Date) =>
-    `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${String(
-      d.getUTCDate()
-    ).padStart(2, "0")}`;
-
-  const unique = new Set(entryDates.map(toDateStr));
-  const today = new Date();
-  const todayUtc = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
-  const yesterdayUtc = new Date(todayUtc);
-  yesterdayUtc.setUTCDate(yesterdayUtc.getUTCDate() - 1);
-
-  const cursor = unique.has(toDateStr(todayUtc))
-    ? new Date(todayUtc)
-    : unique.has(toDateStr(yesterdayUtc))
-    ? new Date(yesterdayUtc)
-    : null;
-
-  if (!cursor) return 0;
-
-  let streak = 0;
-  while (unique.has(toDateStr(cursor))) {
-    streak++;
-    cursor.setUTCDate(cursor.getUTCDate() - 1);
-  }
-  return streak;
+  return calculateWritingRhythm(entryDates).current;
 }
 
 export async function checkAndCreateMilestones(userId: number) {

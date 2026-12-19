@@ -30,7 +30,7 @@ export default function AdminOverviewPage() {
       </div>
 
       <Link href="/admin/users">
-        <Card className="rounded-2xl border-border p-5 flex items-center gap-4 hover:border-[#4A5B7C]/40 transition-colors">
+        <Card className="rounded-2xl border-border p-5 flex flex-row items-center gap-4 hover:border-[#4A5B7C]/40 transition-colors">
           <div className="w-10 h-10 rounded-full bg-[#4A5B7C]/10 flex items-center justify-center">
             <Users className="w-5 h-5 text-[#4A5B7C] dark:text-[#8FA1C4]" />
           </div>
@@ -42,7 +42,7 @@ export default function AdminOverviewPage() {
       </Link>
 
       <Link href="/admin/stats">
-        <Card className="rounded-2xl border-border p-5 flex items-center gap-4 hover:border-[#4A5B7C]/40 transition-colors">
+        <Card className="rounded-2xl border-border p-5 flex flex-row items-center gap-4 hover:border-[#4A5B7C]/40 transition-colors">
           <div className="w-10 h-10 rounded-full bg-[#B8A9C9]/25 flex items-center justify-center">
             <BarChart3 className="w-5 h-5 text-[#4A5B7C] dark:text-[#8FA1C4]" />
           </div>

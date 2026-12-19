@@ -14,6 +14,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { PERMISSIONS } from "@/config/permissions";
 import { AI_LEVELS, AI_LEVEL_CONFIG, type AiLevel, type UserPreferencesData } from "@/types";
+import { triggerHaptic } from "@/lib/haptics";
 import type { UpdatePreferencesInput } from "@/lib/validators/preferences";
 
 interface AiSettingsProps {
@@ -72,7 +73,10 @@ export function AiSettings({ preferences, onUpdate }: AiSettingsProps) {
           <Switch
             checked={!isMinimal && canReflect && preferences.enableReflectiveResponses}
             disabled={isMinimal || !canReflect}
-            onCheckedChange={(checked) => onUpdate({ enableReflectiveResponses: checked })}
+            onCheckedChange={(checked) => {
+              triggerHaptic("light");
+              onUpdate({ enableReflectiveResponses: checked });
+            }}
           />
         </div>
 
@@ -89,7 +93,10 @@ export function AiSettings({ preferences, onUpdate }: AiSettingsProps) {
           <Switch
             checked={!isMinimal && canInsights && preferences.enablePatternInsights}
             disabled={isMinimal || !canInsights}
-            onCheckedChange={(checked) => onUpdate({ enablePatternInsights: checked })}
+            onCheckedChange={(checked) => {
+              triggerHaptic("light");
+              onUpdate({ enablePatternInsights: checked });
+            }}
           />
         </div>
 
@@ -103,7 +110,10 @@ export function AiSettings({ preferences, onUpdate }: AiSettingsProps) {
           <Switch
             checked={!isMinimal && preferences.enableWritingPrompts}
             disabled={isMinimal}
-            onCheckedChange={(checked) => onUpdate({ enableWritingPrompts: checked })}
+            onCheckedChange={(checked) => {
+              triggerHaptic("light");
+              onUpdate({ enableWritingPrompts: checked });
+            }}
           />
         </div>
       </div>

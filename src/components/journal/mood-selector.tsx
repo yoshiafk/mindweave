@@ -4,6 +4,7 @@ import React, { useId, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { MOODS, MOOD_CONFIG, type Mood } from "@/types";
 import { MoodIllustration } from "@/components/shared/mood-illustration";
+import { triggerHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
 
 interface MoodSelectorProps {
@@ -42,7 +43,10 @@ export function MoodSelector({ value, onChange, label }: MoodSelectorProps) {
               type="button"
               role="radio"
               aria-checked={isSelected}
-              onClick={() => onChange(mood)}
+              onClick={() => {
+                triggerHaptic("selection");
+                onChange(mood);
+              }}
               onMouseEnter={() => setHoveredMood(mood)}
               onMouseLeave={() =>
                 setHoveredMood((current) => (current === mood ? null : current))

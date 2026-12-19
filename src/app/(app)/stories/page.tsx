@@ -6,6 +6,7 @@ import { BookOpen, Loader2, PenLine } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useGenerateStory, useStories } from "@/hooks/use-stories";
+import { triggerHaptic } from "@/lib/haptics";
 import { useEntryStats } from "@/hooks/use-entries";
 import { StoryCard } from "@/components/stories/story-card";
 import { EmotionalJourney } from "@/components/stories/emotional-journey";
@@ -48,6 +49,7 @@ export default function StoriesPage() {
         narrativeStyle: style,
       });
       setGenOpen(false);
+      triggerHaptic("success");
       toast.success("Your weekly story is ready.");
       router.push(`/stories/${created.id}`);
     } catch (error) {

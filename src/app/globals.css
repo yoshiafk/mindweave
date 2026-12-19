@@ -193,6 +193,7 @@
   [role="tab"],
   [role="menuitem"],
   [role="option"],
+  [role="radio"],
   [role="switch"],
   input[type="checkbox"],
   input[type="radio"],
@@ -203,6 +204,22 @@
   input[type="range"],
   input[type="color"] {
     cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+  /* Prevent iOS Safari auto-zoom when focusing editable controls */
+  @media (max-width: 767px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    textarea,
+    select,
+    [contenteditable="true"],
+    .ProseMirror {
+      font-size: max(16px, 1rem);
+    }
   }
   :disabled,
   [aria-disabled="true"] {
@@ -276,6 +293,18 @@
   /* Soft pulse (for story cards, notifications) */
   .animate-pulse-soft {
     animation: pulseSoft 2s ease-in-out infinite;
+  }
+  .touch-press:active {
+    transform: none !important;
+  }
+
+  /* Tactile touch press feedback */
+  .touch-press {
+    transition: transform 150ms ease-out, opacity 150ms ease-out;
+  }
+  .touch-press:active {
+    transform: scale(0.97);
+    opacity: 0.9;
   }
 
   /* Mood selection glow */

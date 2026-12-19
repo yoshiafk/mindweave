@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { UserPreferencesData, Weekday } from "@/types";
+import { triggerHaptic } from "@/lib/haptics";
 import type { UpdatePreferencesInput } from "@/lib/validators/preferences";
 
 interface NotificationSettingsProps {
@@ -51,7 +52,10 @@ export function NotificationSettings({ preferences, onUpdate }: NotificationSett
         </div>
         <Switch
           checked={preferences.notificationDailyReminder}
-          onCheckedChange={(checked) => onUpdate({ notificationDailyReminder: checked })}
+          onCheckedChange={(checked) => {
+            triggerHaptic("light");
+            onUpdate({ notificationDailyReminder: checked });
+          }}
         />
       </div>
 
@@ -90,7 +94,10 @@ export function NotificationSettings({ preferences, onUpdate }: NotificationSett
         </div>
         <Switch
           checked={preferences.notificationWeeklyStory}
-          onCheckedChange={(checked) => onUpdate({ notificationWeeklyStory: checked })}
+          onCheckedChange={(checked) => {
+            triggerHaptic("light");
+            onUpdate({ notificationWeeklyStory: checked });
+          }}
         />
       </div>
 

@@ -19,7 +19,7 @@ const ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
 export function MilestoneCard({ milestone }: { milestone: MilestoneItem }) {
   const Icon = ICONS[milestone.milestoneType] || Award;
   return (
-    <Card className="rounded-2xl border-[#D4A574]/35 bg-[#D4A574]/[0.06] p-3.5 flex items-center gap-3">
+    <Card className="rounded-2xl border-[#D4A574]/35 bg-[#D4A574]/[0.06] p-3.5 flex flex-row items-center gap-3">
       <div className="w-9 h-9 rounded-full bg-[#94602B]/15 dark:bg-[#E2B887]/15 flex items-center justify-center shrink-0">
         <Icon aria-hidden="true" className="w-4 h-4 text-[#94602B] dark:text-[#E2B887]" />
       </div>

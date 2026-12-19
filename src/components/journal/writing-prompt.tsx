@@ -4,31 +4,24 @@ import React, { useCallback, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Feather, RefreshCw, X, ChevronRight } from "lucide-react";
 
+import { STATIC_PROMPTS_EN, STATIC_PROMPTS_ID } from "@/lib/ai/language";
+
 interface WritingPromptProps {
   isVisible: boolean;
   onClose: () => void;
   onSelectPrompt: (prompt: string) => void;
+  language?: "en" | "id";
 }
-
-const STATIC_PROMPTS = [
-  "What is one small thing that went well today, no matter how minor?",
-  "How does your body feel right now? Scan from head to toe.",
-  "Describe a recent challenge and what it taught you about your strength.",
-  "If your current mood was a weather forecast, what would it be?",
-  "Write a letter of appreciation to someone who supported you recently.",
-  "What is a boundary you set (or wish you had set) this week?",
-  "What are you holding onto right now that you could gently let go of?",
-  "Describe a place where you feel completely safe and at peace.",
-];
 
 export function WritingPrompt({
   isVisible,
   onClose,
   onSelectPrompt,
+  language = "en",
 }: WritingPromptProps) {
   const [prompts] = useState<string[]>(() => {
-    // Shuffle initial prompts
-    return [...STATIC_PROMPTS].sort(() => Math.random() - 0.5);
+    const base = language === "id" ? STATIC_PROMPTS_ID : STATIC_PROMPTS_EN;
+    return [...base].sort(() => Math.random() - 0.5);
   });
   const [currentIndex, setCurrentIndex] = useState(0);
   const [aiPrompt, setAiPrompt] = useState<string | null>(null);
@@ -37,7 +30,7 @@ export function WritingPrompt({
   const fetchContextualPrompt = useCallback(async () => {
     setLoadingAi(true);
     try {
-      const res = await fetch("/api/ai/prompts");
+      const res = await fetch(`/api/ai/prompts?lang=${language}`);
       if (!res.ok) return;
       const json = await res.json();
       if (json?.success && json.data?.prompt) {
@@ -48,12 +41,12 @@ export function WritingPrompt({
     } finally {
       setLoadingAi(false);
     }
-  }, []);
+  }, [language]);
 
   useEffect(() => {
     if (!isVisible || aiPrompt) return;
     let active = true;
-    fetch("/api/ai/prompts")
+    fetch(`/api/ai/prompts?lang=${language}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (active && json?.success && json.data?.prompt) {
@@ -66,7 +59,7 @@ export function WritingPrompt({
     return () => {
       active = false;
     };
-  }, [isVisible, aiPrompt]);
+  }, [isVisible, aiPrompt, language]);
 
   const currentPrompt = aiPrompt || prompts[currentIndex];
 
@@ -90,7 +83,7 @@ export function WritingPrompt({
             <div className="flex items-center gap-1.5 text-warning">
               <Feather aria-hidden="true" className="w-3.5 h-3.5" />
               <span className="text-[11px] font-semibold tracking-wide font-sans">
-                Writing Inspiration
+                {language === "id" ? "Inspirasi Menulis" : "Writing Inspiration"}
               </span>
             </div>
             <button
@@ -114,7 +107,7 @@ export function WritingPrompt({
                 onClick={() => onSelectPrompt(currentPrompt)}
                 className="flex-1 flex items-center justify-between text-left px-3 py-2 bg-brand-soft/70 hover:bg-brand-soft text-brand rounded-xl text-xs font-medium transition-all group"
               >
-                <span>Use this prompt</span>
+                <span>{language === "id" ? "Gunakan pertanyaan ini" : "Use this prompt"}</span>
                 <ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
               </button>
 
@@ -122,7 +115,7 @@ export function WritingPrompt({
                 type="button"
                 onClick={handleShuffle}
                 disabled={loadingAi}
-                aria-label="Next writing prompt"
+                aria-label={language === "id" ? "Pertanyaan berikutnya" : "Next writing prompt"}
                 className="min-h-11 min-w-11 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted rounded-xl transition-colors disabled:opacity-50"
               >
                 <RefreshCw aria-hidden="true" className={`w-4 h-4 ${loadingAi ? "animate-spin" : ""}`} />

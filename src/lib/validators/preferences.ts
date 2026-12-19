@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AI_LEVELS, NARRATIVE_STYLES } from "@/types";
+import { AI_LEVELS, JOURNAL_LANGUAGES, NARRATIVE_STYLES } from "@/types";
 
 export const WEEKDAYS = [
   "sunday",
@@ -26,6 +26,7 @@ export const updatePreferencesSchema = z.object({
   textSize: z.enum(["small", "medium", "large"]).optional(),
   weeklyStoryDay: z.enum(WEEKDAYS).optional(),
   narrativeStylePreference: z.enum(NARRATIVE_STYLES).optional(),
+  preferredLanguage: z.enum(JOURNAL_LANGUAGES).optional(),
 });
 
 export type UpdatePreferencesInput = z.infer<typeof updatePreferencesSchema>;

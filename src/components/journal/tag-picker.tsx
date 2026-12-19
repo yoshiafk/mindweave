@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { JOURNAL_TAGS } from "@/types";
+import { JOURNAL_TAGS, JOURNAL_TAG_LABELS_ID } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import { triggerHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
@@ -10,12 +10,14 @@ interface TagPickerProps {
   selectedTags: string[];
   onChange: (tags: string[]) => void;
   maxTags?: number;
+  language?: "en" | "id";
 }
 
 export function TagPicker({
   selectedTags,
   onChange,
   maxTags = 10,
+  language = "en",
 }: TagPickerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -34,10 +36,10 @@ export function TagPicker({
     <div className="w-full flex flex-col gap-2 py-2">
       <div className="flex items-center justify-between px-1">
         <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 font-sans tracking-wide">
-          Themes (optional)
+          {language === "id" ? "Tema (opsional)" : "Themes (optional)"}
         </span>
         <span className="text-[10px] text-neutral-400 dark:text-neutral-500">
-          {selectedTags.length}/{maxTags} selected
+          {selectedTags.length}/{maxTags} {language === "id" ? "dipilih" : "selected"}
         </span>
       </div>
 
@@ -68,7 +70,7 @@ export function TagPicker({
                     : "bg-surface-sunken/70 hover:bg-muted border-border/60 text-muted-foreground hover:text-foreground"
                 )}
               >
-                {tag}
+                {language === "id" ? JOURNAL_TAG_LABELS_ID[tag] : tag}
               </Badge>
             </button>
           );

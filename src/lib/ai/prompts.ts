@@ -1,5 +1,7 @@
 import { format } from "date-fns";
+import { id as idLocale } from "date-fns/locale";
 import { stripHtmlToText } from "@/lib/sanitize";
+import { buildLanguageInstruction, type ResolvedAiLanguage } from "@/lib/ai/language";
 import type { NarrativeStyle } from "@/types";
 
 export const MINDWEAVE_SYSTEM_PROMPT = `You are MindWeave, a compassionate, empathetic narrative writer helping someone on their healing journey.
@@ -31,16 +33,33 @@ const STYLE_INSTRUCTIONS: Record<NarrativeStyle, string> = {
     "Write as a short, evocative book chapter titled 'Chapter: ...' capturing the emotional arc of the week with lyrical clarity.",
 };
 
+const STYLE_INSTRUCTIONS_ID: Record<NarrativeStyle, string> = {
+  third_person:
+    "Tulis dalam sudut pandang orang ketiga yang hangat dan sastra (gunakan 'ia' atau sebut nama penulis secukupnya agar terasa seperti kisah lembut tentang minggu mereka).",
+  letter:
+    "Tulis sebagai surat yang tulus dan penuh empati yang ditujukan langsung kepada penulis (diawali dengan 'Untuk <Nama>,' dan ditutup dengan hangat, gunakan sapaan 'kamu').",
+  chapter:
+    "Tulis sebagai satu bab buku pendek yang menyentuh berjudul 'Bab: ...' yang menangkap perjalanan emosi minggu ini dengan jernih dan tenang.",
+};
+
 export function buildWeeklyStoryPrompt(params: {
   entries: PromptEntryInput[];
   narrativeStyle: NarrativeStyle;
   userName: string;
+  language?: ResolvedAiLanguage;
 }): string {
-  const { entries, narrativeStyle, userName } = params;
+  const { entries, narrativeStyle, userName, language = "en" } = params;
+  const dateLocale = language === "id" ? idLocale : undefined;
+  const styleText =
+    language === "id"
+      ? STYLE_INSTRUCTIONS_ID[narrativeStyle]
+      : STYLE_INSTRUCTIONS[narrativeStyle];
 
   const formattedEntries = entries
     .map((e) => {
-      const dateStr = format(new Date(e.entryDate), "EEEE, MMM d, yyyy");
+      const dateStr = format(new Date(e.entryDate), "EEEE, MMM d, yyyy", {
+        locale: dateLocale,
+      });
       const plain = stripHtmlToText(e.entryText);
       const moods = [
         e.moodBefore ? `before: ${e.moodBefore}` : null,
@@ -54,19 +73,21 @@ export function buildWeeklyStoryPrompt(params: {
     .join("\n\n---\n\n");
 
   return `Writer's name: ${userName}
-Style requirement: ${STYLE_INSTRUCTIONS[narrativeStyle]}
+Style requirement: ${styleText}
 
 Here are the writer's journal entries from this week:
 
 ${formattedEntries}
 
-Transform these entries into a cohesive, comforting weekly narrative (roughly 350–550 words, broken into readable paragraphs).
+Transform these entries into a cohesive, comforting weekly narrative (roughly 350 to 550 words, broken into readable paragraphs).
 Also extract:
-- A poetic, grounded story title (4–8 words)
+- A poetic, grounded story title (4 to 8 words)
 - Emotional journey points for each day represented (mood must be one of: heavy, sad, okay, good, great)
-- 2 to 4 key emotional themes (short phrases, e.g., "Self-compassion", "Setting boundaries")
+- 2 to 4 key emotional themes (short phrases, e.g., ${language === "id" ? '"Menjaga batasan", "Belas kasih pada diri"' : '"Self-compassion", "Setting boundaries"'})
 - 1 to 3 direct, meaningful short quotes from the writer's own words
-- A short strength recognition sentence (1–2 sentences honoring what they carried or showed up for this week).`;
+- A short strength recognition sentence (1 to 2 sentences honoring what they carried or showed up for this week).
+
+${buildLanguageInstruction(language)}`;
 }
 
 export function buildReflectionPrompt(params: {
@@ -75,7 +96,9 @@ export function buildReflectionPrompt(params: {
   moodAfter?: string | null;
   tags?: string[];
   recentEntries?: string[];
+  language?: ResolvedAiLanguage;
 }): string {
+  const language = params.language ?? "en";
   const plainEntry = stripHtmlToText(params.entryText);
   const contextBlock =
     params.recentEntries && params.recentEntries.length > 0
@@ -84,7 +107,7 @@ export function buildReflectionPrompt(params: {
           .join("\n")}`
       : "";
 
-  return `Write a short, empathetic, trauma-informed reflection (70–130 words) in response to this journal entry.
+  return `Write a short, empathetic, trauma-informed reflection (70 to 130 words) in response to this journal entry.
 Validate the feelings present, notice any small moment of honesty or resilience, and end with one gentle, open-ended question the writer can sit with (no advice or fixing).
 
 Mood before writing: ${params.moodBefore || "Not recorded"}
@@ -92,16 +115,23 @@ Mood after writing: ${params.moodAfter || "Not recorded"}
 Tags: ${params.tags?.join(", ") || "None"}
 
 Journal entry:
-"${plainEntry}"${contextBlock}`;
+"${plainEntry}"${contextBlock}
+
+${buildLanguageInstruction(language)}`;
 }
 
 export function buildPatternAnalysisPrompt(params: {
   entries: PromptEntryInput[];
   existingInsightTitles: string[];
+  language?: ResolvedAiLanguage;
 }): string {
+  const language = params.language ?? "en";
+  const dateLocale = language === "id" ? idLocale : undefined;
   const formatted = params.entries
     .map((e) => {
-      const dateStr = format(new Date(e.entryDate), "yyyy-MM-dd (EEE)");
+      const dateStr = format(new Date(e.entryDate), "yyyy-MM-dd (EEE)", {
+        locale: dateLocale,
+      });
       return `[${dateStr}] moodBefore=${e.moodBefore ?? "-"} moodAfter=${e.moodAfter ?? "-"} tags=[${(e.tags ?? []).join(",")}]\n${stripHtmlToText(e.entryText).slice(0, 500)}`;
     })
     .join("\n\n");
@@ -118,7 +148,9 @@ Return grounded, warm, non-clinical insights across types:
 - mood_correlation (day-of-week, tag, or emotional shift trends)
 - writing_pattern (depth, frequency, or recurring language).
 
-Only report patterns actually supported by the entries. Include confidenceScore between 0.5 and 0.95.`;
+Only report patterns actually supported by the entries. Include confidenceScore between 0.5 and 0.95.
+
+${buildLanguageInstruction(language)}`;
 }
 
 export function buildWritingPromptContext(params: {
@@ -126,7 +158,9 @@ export function buildWritingPromptContext(params: {
   recentMoods: string[];
   journeyReason?: string | null;
   timeOfDay: "morning" | "afternoon" | "evening" | "night";
+  language?: ResolvedAiLanguage;
 }): string {
+  const language = params.language ?? "en";
   return `Generate ONE gentle, open-ended journaling prompt (max 22 words, no quotes, no preamble).
 Context:
 - Time of day: ${params.timeOfDay}
@@ -134,7 +168,8 @@ Context:
 - Recent themes/tags: ${params.recentTags.join(", ") || "none yet"}
 - What brought them to MindWeave: ${params.journeyReason || "general self-reflection"}
 
-Make it warm, grounded, safe, and reflective. Never clinical or toxic positivity. Do not use em dashes.`;
+Make it warm, grounded, safe, and reflective. Never clinical or toxic positivity. Do not use em dashes.
+${buildLanguageInstruction(language)}`;
 }
 
 export function buildMonthlyReportPrompt(params: {
@@ -142,11 +177,16 @@ export function buildMonthlyReportPrompt(params: {
   storyTitles: string[];
   insightTitles: string[];
   month: string;
+  language?: ResolvedAiLanguage;
 }): string {
+  const language = params.language ?? "en";
+  const dateLocale = language === "id" ? idLocale : undefined;
   const digest = params.entries
     .slice(0, 40)
     .map((e) => {
-      const dateStr = format(new Date(e.entryDate), "MMM d");
+      const dateStr = format(new Date(e.entryDate), "MMM d", {
+        locale: dateLocale,
+      });
       return `[${dateStr}] ${e.moodBefore ?? "-"}->${e.moodAfter ?? "-"} #${(e.tags ?? []).join(" #")}: ${stripHtmlToText(e.entryText).slice(0, 220)}`;
     })
     .join("\n");
@@ -159,10 +199,12 @@ Entries digest (${params.entries.length} total entries):
 ${digest}
 
 Produce:
-- A warm narrative summary (2–3 concise paragraphs)
-- Top themes (3–6 short phrases)
-- Trigger patterns (0–4 gentle observations)
-- Coping strategies that helped (0–4 observations)
-- Growth areas / strengths noticed (2–4 observations)
-- Suggested writing prompts for next month (3 prompts).`;
+- A warm narrative summary (2 to 3 concise paragraphs)
+- Top themes (3 to 6 short phrases)
+- Trigger patterns (0 to 4 gentle observations)
+- Coping strategies that helped (0 to 4 observations)
+- Growth areas / strengths noticed (2 to 4 observations)
+- Suggested writing prompts for next month (3 prompts).
+
+${buildLanguageInstruction(language)}`;
 }

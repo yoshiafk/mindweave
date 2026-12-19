@@ -82,7 +82,7 @@ export async function POST() {
     const startDate = new Date();
     startDate.setUTCDate(startDate.getUTCDate() - 30);
 
-    const [entries, existing] = await Promise.all([
+    const [entries, existing, pref] = await Promise.all([
       prisma.journalEntry.findMany({
         where: { userId, entryDate: { gte: startDate } },
         orderBy: { entryDate: "asc" },
@@ -99,6 +99,10 @@ export async function POST() {
         select: { insightTitle: true },
         orderBy: { createdAt: "desc" },
         take: 15,
+      }),
+      prisma.userPreference.findUnique({
+        where: { userId },
+        select: { preferredLanguage: true },
       }),
     ]);
 
@@ -118,6 +122,7 @@ export async function POST() {
 
     const { insights } = await analyzePatterns({
       entries,
+      preferredLanguage: pref?.preferredLanguage,
       existingInsightTitles: existing
         .map((e) => e.insightTitle)
         .filter((t): t is string => Boolean(t)),

@@ -49,7 +49,7 @@ export async function POST(req: Request) {
     const start = new Date(Date.UTC(year, mon - 1, 1));
     const end = new Date(Date.UTC(year, mon, 0, 23, 59, 59));
 
-    const [entries, stories, insights] = await Promise.all([
+    const [entries, stories, insights, pref] = await Promise.all([
       prisma.journalEntry.findMany({
         where: { userId, entryDate: { gte: start, lte: end } },
         orderBy: { entryDate: "asc" },
@@ -70,6 +70,10 @@ export async function POST(req: Request) {
         where: { userId, createdAt: { gte: start, lte: end } },
         select: { insightTitle: true },
       }),
+      prisma.userPreference.findUnique({
+        where: { userId },
+        select: { preferredLanguage: true },
+      }),
     ]);
 
     if (entries.length < 3) {
@@ -89,6 +93,7 @@ export async function POST(req: Request) {
         .map((i) => i.insightTitle)
         .filter((t): t is string => Boolean(t)),
       month,
+      preferredLanguage: pref?.preferredLanguage,
     });
 
     return NextResponse.json({ success: true, data: report });

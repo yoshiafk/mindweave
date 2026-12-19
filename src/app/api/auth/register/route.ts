@@ -91,6 +91,7 @@ export async function POST(req: Request) {
             textSize: "medium",
             weeklyStoryDay: "sunday",
             narrativeStylePreference: "third_person",
+            preferredLanguage: "auto",
           },
         },
         subscription: {

@@ -23,6 +23,7 @@ interface EntryEditorProps {
   onBack: () => void;
   initialEntryId?: number | null;
   initialContent?: string;
+  language?: "en" | "id";
 }
 
 export function EntryEditor({
@@ -33,6 +34,7 @@ export function EntryEditor({
   onBack,
   initialEntryId = null,
   initialContent = "",
+  language = "en",
 }: EntryEditorProps) {
   const [mounted, setMounted] = useState(false);
   const [entryId, setEntryId] = useState<number | null>(initialEntryId);
@@ -86,7 +88,10 @@ export function EntryEditor({
     extensions: [
       StarterKit,
       Placeholder.configure({
-        placeholder: "How are you feeling? Type your heart out...",
+        placeholder:
+          language === "id"
+            ? "Apa yang sedang kamu rasakan? Tuliskan isi hatimu pelan-pelan..."
+            : "How are you feeling? Type your heart out...",
         emptyEditorClass: "is-editor-empty before:content-[attr(data-placeholder)] before:text-neutral-400 dark:before:text-neutral-600 before:absolute before:left-0 before:pointer-events-none font-serif italic text-[16px] sm:text-[17px] leading-[1.75]",
       }),
     ],
@@ -235,13 +240,15 @@ export function EntryEditor({
   };
 
   const getStatusText = () => {
-    if (saveStatus === "saving") return "Saving...";
+    if (saveStatus === "saving") return language === "id" ? "Menyimpan..." : "Saving...";
     if (saveStatus === "saved") {
-      if (!lastSavedTime) return "Saved just now";
-      return `Saved at ${format(lastSavedTime, "HH:mm")}`;
+      if (!lastSavedTime) return language === "id" ? "Baru tersimpan" : "Saved just now";
+      return language === "id"
+        ? `Tersimpan pukul ${format(lastSavedTime, "HH:mm")}`
+        : `Saved at ${format(lastSavedTime, "HH:mm")}`;
     }
-    if (saveStatus === "error") return "Couldn't save";
-    return "Draft";
+    if (saveStatus === "error") return language === "id" ? "Gagal menyimpan" : "Couldn't save";
+    return language === "id" ? "Draf" : "Draft";
   };
 
   if (!mounted) {
@@ -289,7 +296,15 @@ export function EntryEditor({
               setIsFullScreen(!isFullScreen);
             }}
             className="min-h-11 min-w-11 flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-full transition-colors text-muted-foreground hover:text-foreground"
-            aria-label={isFullScreen ? "Exit focus mode" : "Enter focus mode"}
+            aria-label={
+              isFullScreen
+                ? language === "id"
+                  ? "Keluar dari mode fokus"
+                  : "Exit focus mode"
+                : language === "id"
+                  ? "Masuk ke mode fokus"
+                  : "Enter focus mode"
+            }
           >
             {isFullScreen ? <Minimize2 aria-hidden="true" className="w-4 h-4" /> : <Maximize2 aria-hidden="true" className="w-4 h-4" />}
           </button>
@@ -300,7 +315,7 @@ export function EntryEditor({
             className="bg-primary hover:bg-brand-hover dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-neutral-900 rounded-full font-sans text-xs px-4 h-8 gap-1 shadow-sm transition-all duration-300"
           >
             <Check className="w-3.5 h-3.5" />
-            Done
+            {language === "id" ? "Selesai" : "Done"}
           </Button>
         </div>
       </div>
@@ -313,6 +328,7 @@ export function EntryEditor({
           isVisible={showPrompt}
           onClose={() => setShowPrompt(false)}
           onSelectPrompt={handleSelectPrompt}
+          language={language}
         />
       </div>
 
@@ -333,10 +349,12 @@ export function EntryEditor({
 
               <div className="text-center flex flex-col gap-1.5">
                 <h3 className="text-lg font-bold font-serif text-brand">
-                  Before you close
+                  {language === "id" ? "Sebelum menutup catatan" : "Before you close"}
                 </h3>
                 <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-[280px] leading-relaxed font-sans">
-                  Now that you&apos;ve put your thoughts on the page, how are you feeling?
+                  {language === "id"
+                    ? "Setelah menuangkan pikiranmu di sini, bagaimana perasaanmu sekarang?"
+                    : "Now that you've put your thoughts on the page, how are you feeling?"}
                 </p>
               </div>
 
@@ -344,7 +362,8 @@ export function EntryEditor({
               <MoodSelector
                 value={moodAfter}
                 onChange={setMoodAfter}
-                label="How do you feel now?"
+                label={language === "id" ? "Bagaimana perasaanmu sekarang?" : "How do you feel now?"}
+                language={language}
               />
 
               <div className="flex w-full gap-3 mt-2">
@@ -354,19 +373,19 @@ export function EntryEditor({
                   disabled={isSubmitting}
                   className="flex-1 rounded-full font-sans text-xs h-10 border-border dark:border-neutral-800 text-neutral-600 dark:text-neutral-400"
                 >
-                  Cancel
+                  {language === "id" ? "Batal" : "Cancel"}
                 </Button>
                 <Button
                   onClick={handleFinalSubmit}
                   disabled={isSubmitting || !moodAfter}
-                  className="flex-1 bg-primary hover:bg-brand-hover dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-neutral-900 rounded-full font-sans text-xs h-10 gap-1.5 shadow-sm"
+                  className="flex-1 bg-primary hover:bg-brand-hover dark:bg-brand dark:hover:bg-brand-hover text-primary-foreground rounded-full font-sans text-xs h-10 gap-1.5 shadow-sm"
                 >
                   {isSubmitting ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
                     <Check className="w-3.5 h-3.5" />
                   )}
-                  Save Entry
+                  {language === "id" ? "Simpan Catatan" : "Save Entry"}
                 </Button>
               </div>
             </motion.div>

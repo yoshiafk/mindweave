@@ -16,6 +16,39 @@ export const MOOD_CONFIG: Record<
   great: { label: "Great", cssVar: "var(--mood-great)" },
 };
 
+export const MOOD_LABELS_ID: Record<Mood, string> = {
+  heavy: "Berat",
+  sad: "Sedih",
+  okay: "Biasa",
+  good: "Baik",
+  great: "Lega",
+};
+
+// Journal & AI response languages
+export const JOURNAL_LANGUAGES = ["auto", "en", "id"] as const;
+export type JournalLanguage = (typeof JOURNAL_LANGUAGES)[number];
+
+export const JOURNAL_LANGUAGE_CONFIG: Record<
+  JournalLanguage,
+  { label: string; shortLabel: string; description: string }
+> = {
+  auto: {
+    label: "Auto (Match writing)",
+    shortLabel: "Auto",
+    description: "Responds in whichever language you write in (English or Bahasa Indonesia)",
+  },
+  id: {
+    label: "Bahasa Indonesia",
+    shortLabel: "ID",
+    description: "Jurnal dan respons AI dalam Bahasa Indonesia yang hangat",
+  },
+  en: {
+    label: "English",
+    shortLabel: "EN",
+    description: "Journal prompts and AI responses in English",
+  },
+};
+
 // Narrative styles for weekly stories
 export const NARRATIVE_STYLES = [
   "third_person",
@@ -63,6 +96,23 @@ export const JOURNAL_TAGS = [
   "walking",
 ] as const;
 export type JournalTag = (typeof JOURNAL_TAGS)[number];
+
+export const JOURNAL_TAG_LABELS_ID: Record<JournalTag, string> = {
+  anxiety: "cemas",
+  gratitude: "syukur",
+  breakthrough: "titik balik",
+  setback: "hambatan",
+  hope: "harapan",
+  anger: "marah",
+  peace: "tenang",
+  grief: "duka",
+  love: "cinta",
+  fear: "takut",
+  growth: "bertumbuh",
+  reflection: "refleksi",
+  coping: "meredakan",
+  walking: "jalan santai",
+};
 
 // Subscription tiers
 export const SUBSCRIPTION_TIERS = ["free", "premium", "master"] as const;
@@ -172,6 +222,7 @@ export interface UserPreferencesData {
   textSize: TextSize;
   weeklyStoryDay: Weekday;
   narrativeStylePreference: NarrativeStyle;
+  preferredLanguage?: JournalLanguage;
 }
 
 export interface EmotionalJourneyPoint {

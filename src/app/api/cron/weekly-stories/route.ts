@@ -41,6 +41,7 @@ export async function GET(req: Request) {
           select: {
             narrativeStylePreference: true,
             notificationWeeklyStory: true,
+            preferredLanguage: true,
           },
         },
         entries: {
@@ -73,6 +74,7 @@ export async function GET(req: Request) {
           entries: user.entries,
           narrativeStyle: style,
           userName: user.name,
+          preferredLanguage: user.preferences?.preferredLanguage,
         });
 
         const createdStory = await prisma.weeklyStory.create({

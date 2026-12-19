@@ -2,7 +2,7 @@
 
 import React, { useId, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { MOODS, MOOD_CONFIG, type Mood } from "@/types";
+import { MOODS, MOOD_CONFIG, MOOD_LABELS_ID, type Mood } from "@/types";
 import { MoodIllustration } from "@/components/shared/mood-illustration";
 import { triggerHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
@@ -11,9 +11,10 @@ interface MoodSelectorProps {
   value: Mood | null;
   onChange: (mood: Mood) => void;
   label?: string;
+  language?: "en" | "id";
 }
 
-export function MoodSelector({ value, onChange, label }: MoodSelectorProps) {
+export function MoodSelector({ value, onChange, label, language = "en" }: MoodSelectorProps) {
   const prefersReducedMotion = useReducedMotion();
   const [hoveredMood, setHoveredMood] = useState<Mood | null>(null);
   const instanceId = useId();
@@ -28,7 +29,7 @@ export function MoodSelector({ value, onChange, label }: MoodSelectorProps) {
 
       <div
         role="radiogroup"
-        aria-label={label || "Select mood"}
+        aria-label={label || (language === "id" ? "Pilih perasaan" : "Select mood")}
         className="flex items-center justify-between w-full max-w-md px-3 sm:px-5 py-3.5 bg-surface-sunken rounded-2xl border border-border/70"
       >
         {MOODS.map((mood) => {
@@ -98,7 +99,7 @@ export function MoodSelector({ value, onChange, label }: MoodSelectorProps) {
                     : "text-foreground/75 font-medium"
                 )}
               >
-                {config.label}
+                {language === "id" ? MOOD_LABELS_ID[mood] : config.label}
               </span>
 
               {isSelected && (

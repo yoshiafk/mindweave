@@ -1,4 +1,5 @@
 import NextAuth from "next-auth";
+import { after } from "next/server";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
@@ -119,20 +120,27 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           (rp) => rp.permission.name
         );
 
-        // Update last login and write audit log in parallel
-        await Promise.all([
-          prisma.user.update({
-            where: { id: user.id },
-            data: { lastLogin: new Date() },
-          }),
-          logAudit({
-            userId: user.id,
-            action: "login",
-            resourceType: "user",
-            resourceId: user.id,
-            status: "success",
-          }),
-        ]);
+        // Defer last-login update and audit log so sign-in returns immediately
+        const recordLogin = async () => {
+          await Promise.all([
+            prisma.user.update({
+              where: { id: user.id },
+              data: { lastLogin: new Date() },
+            }),
+            logAudit({
+              userId: user.id,
+              action: "login",
+              resourceType: "user",
+              resourceId: user.id,
+              status: "success",
+            }),
+          ]);
+        };
+        try {
+          after(recordLogin);
+        } catch {
+          void recordLogin();
+        }
 
         return {
           id: String(user.id),

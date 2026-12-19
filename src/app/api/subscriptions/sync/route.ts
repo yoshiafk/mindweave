@@ -8,7 +8,7 @@ import { getPolar, isPolarConfigured } from "@/lib/polar";
  * Used on return from checkout so access never depends on webhook timing.
  */
 export async function POST() {
-  const authResult = await requireAuth();
+  const authResult = await requireAuth(undefined, { fresh: true });
   if ("error" in authResult) return authResult.error;
   const userId = parseInt(authResult.user.id, 10);
 

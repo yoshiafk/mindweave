@@ -83,7 +83,7 @@ export async function POST(req: Request) {
             notificationDailyReminder: true,
             notificationTime: "20:00",
             notificationWeeklyStory: true,
-            theme: "system",
+            theme: "light",
             textSize: "medium",
             weeklyStoryDay: "sunday",
             narrativeStylePreference: "third_person",

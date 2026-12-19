@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PageHeader, PageShell, StatusBadge } from "@/components/design-system";
+import { AdminAccessDenied } from "@/components/admin/admin-access-denied";
 import { cn } from "@/lib/utils";
 
 interface AdminUser {
@@ -116,11 +117,7 @@ export default function AdminUsersPage() {
 
   if (!canAccess) {
     return (
-      <PageShell width="workspace">
-        <Card className="rounded-2xl border-border p-8 text-center text-sm text-muted-foreground shadow-none">
-          Admin access is required to manage users.
-        </Card>
-      </PageShell>
+      <AdminAccessDenied message="Admin access is required to manage users." />
     );
   }
 

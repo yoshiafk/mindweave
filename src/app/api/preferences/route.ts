@@ -12,7 +12,7 @@ export async function GET() {
     const prefs = await prisma.userPreference.upsert({
       where: { userId },
       update: {},
-      create: { userId },
+      create: { userId, theme: "light" },
     });
 
     return NextResponse.json({ success: true, data: prefs });
@@ -50,6 +50,7 @@ export async function PUT(req: Request) {
       update: parsed.data,
       create: {
         userId,
+        theme: "light",
         ...parsed.data,
       },
     });

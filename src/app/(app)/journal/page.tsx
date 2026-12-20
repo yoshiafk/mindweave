@@ -2,7 +2,9 @@
 
 import React, { useState } from "react";
 import { MoodSelector } from "@/components/journal/mood-selector";
+import { EmotionContextPicker } from "@/components/journal/emotion-context-picker";
 import { TagPicker } from "@/components/journal/tag-picker";
+import { TemplatePicker } from "@/components/journal/template-picker";
 import { EntryEditor } from "@/components/journal/entry-editor";
 import { EntryList } from "@/components/journal/entry-list";
 import { Button } from "@/components/ui/button";
@@ -15,6 +17,11 @@ import {
   type JournalLanguage,
   type Mood,
 } from "@/types";
+import { EMOTION_NUANCES_BY_MOOD } from "@/lib/emotions";
+import {
+  getJournalTemplate,
+  type JournalTemplateId,
+} from "@/lib/journal-templates";
 import { usePreferences, useUpdatePreferences } from "@/hooks/use-preferences";
 import { triggerHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
@@ -24,8 +31,19 @@ export default function JournalPage() {
   const { data: preferences } = usePreferences();
   const updatePreferences = useUpdatePreferences();
   const [moodBefore, setMoodBefore] = useState<Mood | null>(null);
+  const [emotionNuances, setEmotionNuances] = useState<string[]>([]);
+  const [contextFactors, setContextFactors] = useState<string[]>([]);
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [templateId, setTemplateId] = useState<JournalTemplateId>("freeform");
   const [isWriting, setIsWriting] = useState(false);
+
+  const handleMoodChange = (nextMood: Mood) => {
+    setMoodBefore(nextMood);
+    const validIds = new Set(
+      (EMOTION_NUANCES_BY_MOOD[nextMood] ?? []).map((n) => n.id)
+    );
+    setEmotionNuances((prev) => prev.filter((id) => validIds.has(id)));
+  };
 
   const preferredLanguage: JournalLanguage = preferences?.preferredLanguage ?? "auto";
   const uiLang: "en" | "id" = preferredLanguage === "id" ? "id" : "en";
@@ -55,7 +73,10 @@ export default function JournalPage() {
     toast.success(uiLang === "id" ? "Catatan tersimpan." : "Entry saved.");
     setIsWriting(false);
     setMoodBefore(null);
+    setEmotionNuances([]);
+    setContextFactors([]);
     setSelectedTags([]);
+    setTemplateId("freeform");
   };
 
   const todayFormatted =
@@ -64,12 +85,20 @@ export default function JournalPage() {
       : format(new Date(), "MMMM d, yyyy");
 
   if (isWriting) {
+    const selectedTemplate = getJournalTemplate(templateId);
+    const initialContent =
+      templateId !== "freeform" ? selectedTemplate?.html[uiLang] ?? "" : "";
+
     return (
       <div className="flex-1 flex flex-col p-6">
         <EntryEditor
           entryDate={getTodayDateString()}
           moodBefore={moodBefore}
           selectedTags={selectedTags}
+          emotionNuances={emotionNuances}
+          contextFactors={contextFactors}
+          templateUsed={templateId !== "freeform" ? templateId : null}
+          initialContent={initialContent}
           onSuccess={handleSuccess}
           onBack={() => setIsWriting(false)}
           language={uiLang}
@@ -130,7 +159,7 @@ export default function JournalPage() {
         {/* Mood select */}
         <MoodSelector
           value={moodBefore}
-          onChange={setMoodBefore}
+          onChange={handleMoodChange}
           label={
             uiLang === "id"
               ? "Bagaimana perasaanmu sebelum menulis?"
@@ -139,11 +168,30 @@ export default function JournalPage() {
           language={uiLang}
         />
 
+        {/* Optional granular feelings & daily context */}
+        {moodBefore && (
+          <EmotionContextPicker
+            mood={moodBefore}
+            emotionNuances={emotionNuances}
+            contextFactors={contextFactors}
+            onChangeNuances={setEmotionNuances}
+            onChangeContext={setContextFactors}
+            language={uiLang}
+          />
+        )}
+
         {/* Tag select */}
         <TagPicker
           selectedTags={selectedTags}
           onChange={setSelectedTags}
           maxTags={5}
+          language={uiLang}
+        />
+
+        {/* Optional guided template */}
+        <TemplatePicker
+          value={templateId}
+          onChange={setTemplateId}
           language={uiLang}
         />
 

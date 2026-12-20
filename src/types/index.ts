@@ -186,6 +186,9 @@ export interface JournalEntry {
   moodBefore?: Mood | string | null;
   moodAfter?: Mood | string | null;
   tags: string[];
+  emotionNuances?: string[];
+  contextFactors?: string[];
+  templateUsed?: string | null;
   wordCount?: number | null;
   isVoiceTranscription: boolean;
   createdAt: string | Date;

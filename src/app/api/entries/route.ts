@@ -148,7 +148,18 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { entryDate, entryText, moodBefore, moodAfter, tags, isVoiceTranscription, finalize } = parsedBody.data;
+    const {
+      entryDate,
+      entryText,
+      moodBefore,
+      moodAfter,
+      tags,
+      emotionNuances,
+      contextFactors,
+      templateUsed,
+      isVoiceTranscription,
+      finalize,
+    } = parsedBody.data;
 
     // Sanitize HTML and compute accurate word count from plain text
     const sanitizedText = sanitizeJournalHtml(entryText);
@@ -163,6 +174,9 @@ export async function POST(req: NextRequest) {
         moodBefore: moodBefore || null,
         moodAfter: moodAfter || null,
         tags,
+        emotionNuances,
+        contextFactors,
+        templateUsed: templateUsed || null,
         wordCount,
         isVoiceTranscription,
       },
@@ -219,6 +233,8 @@ export async function POST(req: NextRequest) {
             moodBefore,
             moodAfter,
             tags,
+            emotionNuances,
+            contextFactors,
             recentEntries: recent.map((r) => r.entryText),
             preferredLanguage: pref?.preferredLanguage,
           });

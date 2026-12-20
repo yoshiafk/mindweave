@@ -7,6 +7,9 @@ export const createEntrySchema = z.object({
   moodBefore: z.enum(MOODS).optional(),
   moodAfter: z.enum(MOODS).optional(),
   tags: z.array(z.string()).max(10, "You can select up to 10 tags").default([]),
+  emotionNuances: z.array(z.string().trim().min(1).max(40)).max(6).default([]),
+  contextFactors: z.array(z.string().trim().min(1).max(40)).max(8).default([]),
+  templateUsed: z.string().trim().max(40).nullable().optional(),
   isVoiceTranscription: z.boolean().default(false),
   finalize: z.boolean().default(true),
 });
@@ -16,6 +19,10 @@ export const updateEntrySchema = z.object({
   moodBefore: z.enum(MOODS).optional(),
   moodAfter: z.enum(MOODS).optional(),
   tags: z.array(z.string()).max(10).optional(),
+  emotionNuances: z.array(z.string().trim().min(1).max(40)).max(6).optional(),
+  contextFactors: z.array(z.string().trim().min(1).max(40)).max(8).optional(),
+  templateUsed: z.string().trim().max(40).nullable().optional(),
+  isVoiceTranscription: z.boolean().optional(),
   finalize: z.boolean().optional(),
 });
 

@@ -6,7 +6,7 @@ import { format } from "date-fns";
 import { type Mood, MOOD_CONFIG } from "@/types";
 import { MoodIllustration } from "@/components/shared/mood-illustration";
 import { Badge } from "@/components/ui/badge";
-import { FileText, ArrowRight } from "lucide-react";
+import { FileText, ArrowRight, Mic } from "lucide-react";
 import { stripHtmlToText } from "@/lib/sanitize";
 
 interface EntryCardProps {
@@ -18,6 +18,7 @@ interface EntryCardProps {
     moodAfter?: string | null;
     tags: string[];
     wordCount?: number | null;
+    isVoiceTranscription?: boolean;
   };
 }
 
@@ -91,12 +92,23 @@ export function EntryCard({ entry }: EntryCardProps) {
             )}
           </div>
 
-          {entry.wordCount !== undefined && entry.wordCount !== null && (
-            <span className="flex items-center gap-1 text-[9px] text-neutral-400 dark:text-neutral-500 font-sans font-medium">
-              <FileText className="w-3 h-3 text-neutral-400" />
-              {entry.wordCount} words
-            </span>
-          )}
+          <div className="flex items-center gap-2 shrink-0">
+            {entry.isVoiceTranscription && (
+              <span
+                className="inline-flex items-center gap-1 text-[9px] text-brand font-medium"
+                title="Voice entry"
+              >
+                <Mic aria-hidden="true" className="w-3 h-3" />
+                <span className="sr-only">Voice entry</span>
+              </span>
+            )}
+            {entry.wordCount !== undefined && entry.wordCount !== null && (
+              <span className="flex items-center gap-1 text-[9px] text-neutral-400 dark:text-neutral-500 font-sans font-medium">
+                <FileText className="w-3 h-3 text-neutral-400" />
+                {entry.wordCount} words
+              </span>
+            )}
+          </div>
         </div>
       </div>
     </Link>

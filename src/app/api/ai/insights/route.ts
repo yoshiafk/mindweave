@@ -92,6 +92,8 @@ export async function POST() {
           moodBefore: true,
           moodAfter: true,
           tags: true,
+          emotionNuances: true,
+          contextFactors: true,
         },
       }),
       prisma.patternInsight.findMany({

@@ -11,6 +11,11 @@ import { format } from "date-fns";
 import { type Mood, MOOD_CONFIG } from "@/types";
 import { MoodIllustration } from "@/components/shared/mood-illustration";
 import { sanitizeJournalHtml } from "@/lib/sanitize";
+import {
+  getContextFactorLabel,
+  getEmotionNuanceLabel,
+} from "@/lib/emotions";
+import { usePreferences } from "@/hooks/use-preferences";
 import { AiReflectionCard } from "@/components/journal/ai-reflection-card";
 import { PremiumGate } from "@/components/shared/premium-gate";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
@@ -26,6 +31,7 @@ import {
   Lock,
   Loader2,
   Feather,
+  Mic,
 } from "lucide-react";
 
 interface SingleEntryPageProps {
@@ -40,6 +46,8 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const { hasPermission } = useAuth();
+  const { data: preferences } = usePreferences();
+  const uiLang: "en" | "id" = preferences?.preferredLanguage === "id" ? "id" : "en";
   const canReflect = hasPermission(PERMISSIONS.RECEIVE_AI_REFLECTIONS);
 
   // Fetch entry using React Query hook
@@ -132,8 +140,13 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
           entryDate={entryDateStr}
           moodBefore={entry.moodBefore as Mood}
           selectedTags={entry.tags}
+          emotionNuances={entry.emotionNuances ?? []}
+          contextFactors={entry.contextFactors ?? []}
+          templateUsed={entry.templateUsed ?? null}
+          initialIsVoiceTranscription={Boolean(entry.isVoiceTranscription)}
           initialEntryId={entry.id}
           initialContent={entry.entryText}
+          language={uiLang}
           onSuccess={() => {
             setIsEditing(false);
             refetch();
@@ -210,6 +223,12 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
                 {entry.wordCount} words
               </span>
             )}
+            {entry.isVoiceTranscription && (
+              <span className="inline-flex items-center gap-1 text-brand font-medium">
+                <Mic aria-hidden="true" className="w-3 h-3" />
+                {uiLang === "id" ? "Catatan suara" : "Voice note"}
+              </span>
+            )}
           </div>
         </div>
 
@@ -257,6 +276,44 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
                     className="bg-surface-sunken/50 border-border/40 text-neutral-500 text-[10px] font-sans font-normal px-2.5 py-0.5 rounded-full dark:bg-neutral-800/50 dark:border-neutral-700/30 dark:text-neutral-400"
                   >
                     #{tag}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Nuanced feelings */}
+          {entry.emotionNuances && entry.emotionNuances.length > 0 && (
+            <div className="flex items-center justify-between text-xs gap-4">
+              <span className="font-medium text-neutral-400 dark:text-neutral-500 font-sans shrink-0">
+                {uiLang === "id" ? "Nuansa Rasa" : "Feelings"}
+              </span>
+              <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                {entry.emotionNuances.map((nuance: string) => (
+                  <Badge
+                    key={nuance}
+                    className="bg-brand-soft/70 border-brand/25 text-brand text-[10px] font-sans font-medium px-2.5 py-0.5 rounded-full"
+                  >
+                    {getEmotionNuanceLabel(nuance, uiLang)}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Daily context */}
+          {entry.contextFactors && entry.contextFactors.length > 0 && (
+            <div className="flex items-center justify-between text-xs gap-4">
+              <span className="font-medium text-neutral-400 dark:text-neutral-500 font-sans shrink-0">
+                {uiLang === "id" ? "Konteks" : "Context"}
+              </span>
+              <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                {entry.contextFactors.map((factor: string) => (
+                  <Badge
+                    key={factor}
+                    className="bg-warm-soft/70 border-warm/40 text-foreground/80 text-[10px] font-sans font-normal px-2.5 py-0.5 rounded-full"
+                  >
+                    {getContextFactorLabel(factor, uiLang)}
                   </Badge>
                 ))}
               </div>

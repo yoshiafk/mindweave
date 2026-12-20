@@ -136,7 +136,17 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
       );
     }
 
-    const { entryText, moodBefore, moodAfter, tags, finalize } = parsedBody.data;
+    const {
+      entryText,
+      moodBefore,
+      moodAfter,
+      tags,
+      emotionNuances,
+      contextFactors,
+      templateUsed,
+      isVoiceTranscription,
+      finalize,
+    } = parsedBody.data;
 
     // Prepare update data
     const updateData: {
@@ -145,6 +155,10 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
       moodBefore?: string | null;
       moodAfter?: string | null;
       tags?: string[];
+      emotionNuances?: string[];
+      contextFactors?: string[];
+      templateUsed?: string | null;
+      isVoiceTranscription?: boolean;
     } = {};
     if (entryText !== undefined) {
       const sanitized = sanitizeJournalHtml(entryText);
@@ -154,6 +168,10 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
     if (moodBefore !== undefined) updateData.moodBefore = moodBefore;
     if (moodAfter !== undefined) updateData.moodAfter = moodAfter;
     if (tags !== undefined) updateData.tags = tags;
+    if (emotionNuances !== undefined) updateData.emotionNuances = emotionNuances;
+    if (contextFactors !== undefined) updateData.contextFactors = contextFactors;
+    if (templateUsed !== undefined) updateData.templateUsed = templateUsed;
+    if (isVoiceTranscription !== undefined) updateData.isVoiceTranscription = isVoiceTranscription;
 
     const updatedEntry = await prisma.journalEntry.update({
       where: { id: entryId },
@@ -189,6 +207,8 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
             moodBefore: updatedEntry.moodBefore,
             moodAfter: updatedEntry.moodAfter,
             tags: updatedEntry.tags,
+            emotionNuances: updatedEntry.emotionNuances,
+            contextFactors: updatedEntry.contextFactors,
             preferredLanguage: pref?.preferredLanguage,
           });
           if (reflectionText) {

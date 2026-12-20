@@ -22,6 +22,8 @@ export interface PromptEntryInput {
   moodBefore?: string | null;
   moodAfter?: string | null;
   tags?: string[];
+  emotionNuances?: string[];
+  contextFactors?: string[];
 }
 
 const STYLE_INSTRUCTIONS: Record<NarrativeStyle, string> = {
@@ -68,7 +70,10 @@ export function buildWeeklyStoryPrompt(params: {
         .filter(Boolean)
         .join(", ");
       const tags = e.tags?.length ? `Tags: ${e.tags.join(", ")}` : "";
-      return `[${dateStr}]${moods ? ` (Mood ${moods})` : ""}${tags ? ` | ${tags}` : ""}\n${plain}`;
+      const nuances = e.emotionNuances?.length ? `Nuances: ${e.emotionNuances.join(", ")}` : "";
+      const context = e.contextFactors?.length ? `Context: ${e.contextFactors.join(", ")}` : "";
+      const meta = [tags, nuances, context].filter(Boolean).join(" | ");
+      return `[${dateStr}]${moods ? ` (Mood ${moods})` : ""}${meta ? ` | ${meta}` : ""}\n${plain}`;
     })
     .join("\n\n---\n\n");
 
@@ -95,6 +100,8 @@ export function buildReflectionPrompt(params: {
   moodBefore?: string | null;
   moodAfter?: string | null;
   tags?: string[];
+  emotionNuances?: string[];
+  contextFactors?: string[];
   recentEntries?: string[];
   language?: ResolvedAiLanguage;
 }): string {
@@ -106,13 +113,19 @@ export function buildReflectionPrompt(params: {
           .map((t, i) => `${i + 1}. ${stripHtmlToText(t).slice(0, 260)}`)
           .join("\n")}`
       : "";
+  const nuancesLine = params.emotionNuances?.length
+    ? `\nNuanced feelings: ${params.emotionNuances.join(", ")}`
+    : "";
+  const factorsLine = params.contextFactors?.length
+    ? `\nDaily context: ${params.contextFactors.join(", ")}`
+    : "";
 
   return `Write a short, empathetic, trauma-informed reflection (70 to 130 words) in response to this journal entry.
 Validate the feelings present, notice any small moment of honesty or resilience, and end with one gentle, open-ended question the writer can sit with (no advice or fixing).
 
 Mood before writing: ${params.moodBefore || "Not recorded"}
 Mood after writing: ${params.moodAfter || "Not recorded"}
-Tags: ${params.tags?.join(", ") || "None"}
+Tags: ${params.tags?.join(", ") || "None"}${nuancesLine}${factorsLine}
 
 Journal entry:
 "${plainEntry}"${contextBlock}
@@ -132,7 +145,9 @@ export function buildPatternAnalysisPrompt(params: {
       const dateStr = format(new Date(e.entryDate), "yyyy-MM-dd (EEE)", {
         locale: dateLocale,
       });
-      return `[${dateStr}] moodBefore=${e.moodBefore ?? "-"} moodAfter=${e.moodAfter ?? "-"} tags=[${(e.tags ?? []).join(",")}]\n${stripHtmlToText(e.entryText).slice(0, 500)}`;
+      const nuances = e.emotionNuances?.length ? ` nuances=[${e.emotionNuances.join(",")}]` : "";
+      const factors = e.contextFactors?.length ? ` context=[${e.contextFactors.join(",")}]` : "";
+      return `[${dateStr}] moodBefore=${e.moodBefore ?? "-"} moodAfter=${e.moodAfter ?? "-"} tags=[${(e.tags ?? []).join(",")}]${nuances}${factors}\n${stripHtmlToText(e.entryText).slice(0, 500)}`;
     })
     .join("\n\n");
 

@@ -55,6 +55,25 @@ export async function checkApiRateLimit(
 }
 
 /**
+ * PIN verification rate limiter: 5 attempts per 15 minutes per user.
+ * Returns null if Redis is not configured.
+ */
+export async function checkPinRateLimit(
+  identifier: string
+): Promise<{ success: boolean; remaining: number } | null> {
+  if (!redis) return null;
+
+  const limiter = new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(5, "15 m"),
+    prefix: "rl:pin",
+  });
+
+  const result = await limiter.limit(identifier);
+  return { success: result.success, remaining: result.remaining };
+}
+
+/**
  * AI rate limiter: 4 AI calls per week per user (from PRD).
  * Returns null if Redis is not configured.
  */

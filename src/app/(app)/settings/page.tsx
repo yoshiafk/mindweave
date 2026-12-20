@@ -7,6 +7,7 @@ import {
   ChevronRight,
   CreditCard,
   Download,
+  HeartHandshake,
   LogOut,
   Shield,
   Trash2,
@@ -18,7 +19,12 @@ import { usePreferences, useUpdatePreferences } from "@/hooks/use-preferences";
 import { AiSettings } from "@/components/settings/ai-settings";
 import { NotificationSettings } from "@/components/settings/notification-settings";
 import { AppearanceSettings } from "@/components/settings/appearance-settings";
+import { PrivacyLockSettings } from "@/components/settings/privacy-lock-settings";
 import { ExportDialog } from "@/components/settings/export-dialog";
+import {
+  clearPinUnlockSession,
+  usePrivacyLock,
+} from "@/components/layout/privacy-lock-provider";
 import { ConfirmDeleteDialog } from "@/components/shared/confirm-delete-dialog";
 import { CardListSkeleton } from "@/components/shared/loading-skeleton";
 import { Card } from "@/components/ui/card";
@@ -30,6 +36,7 @@ export default function SettingsPage() {
   const { user, hasPermission, signOut } = useAuth();
   const { data: preferences, isLoading } = usePreferences();
   const updatePrefs = useUpdatePreferences();
+  const { openCalmReset } = usePrivacyLock();
 
   const [exportOpen, setExportOpen] = useState(false);
   const [deleteDataOpen, setDeleteDataOpen] = useState(false);
@@ -57,6 +64,7 @@ export default function SettingsPage() {
   };
 
   const handleSignOut = async () => {
+    clearPinUnlockSession();
     await signOut({ redirect: false });
     router.push("/login");
   };
@@ -86,16 +94,33 @@ export default function SettingsPage() {
           Your Journal & Privacy
         </h3>
         <Card className="rounded-2xl border-border overflow-hidden divide-y divide-border/60">
+          <PrivacyLockSettings
+            preferences={preferences}
+            onUpdate={(patch) => updatePrefs.mutate(patch)}
+          />
+          <button
+            type="button"
+            onClick={() => openCalmReset("plan")}
+            className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-muted/40 transition-colors"
+          >
+            <span className="flex items-center gap-3 text-sm">
+              <HeartHandshake aria-hidden="true" className="w-4 h-4 text-brand" />
+              {preferences.preferredLanguage === "id"
+                ? "Tenangkan Diri & Rencana Aman"
+                : "Calm Reset & Safety Plan"}
+            </span>
+            <ChevronRight aria-hidden="true" className="w-4 h-4 text-muted-foreground" />
+          </button>
           <button
             type="button"
             onClick={() => setExportOpen(true)}
             className="w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-muted/40 transition-colors"
           >
             <span className="flex items-center gap-3 text-sm">
-              <Download className="w-4 h-4 text-brand" />
+              <Download aria-hidden="true" className="w-4 h-4 text-brand" />
               Download Your Journal
             </span>
-            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+            <ChevronRight aria-hidden="true" className="w-4 h-4 text-muted-foreground" />
           </button>
         </Card>
       </section>

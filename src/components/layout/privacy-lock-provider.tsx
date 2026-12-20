@@ -45,6 +45,10 @@ interface PrivacyLockContextValue {
 
 const PrivacyLockContext = createContext<PrivacyLockContextValue | null>(null);
 
+export function useOptionalPrivacyLock() {
+  return useContext(PrivacyLockContext);
+}
+
 export function usePrivacyLock() {
   const ctx = useContext(PrivacyLockContext);
   if (!ctx) {

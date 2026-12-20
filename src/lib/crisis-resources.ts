@@ -211,3 +211,23 @@ export const BREATHING_PATTERNS: Record<BreathingPatternId, BreathingPattern> = 
     ],
   },
 };
+
+const CRISIS_CUE_PATTERNS: RegExp[] = [
+  /\bkill(?:ing)?\s+myself\b/i,
+  /\bend(?:ing)?\s+my\s+life\b/i,
+  /\bwant(?:s|ed)?\s+to\s+die\b/i,
+  /\bdon'?t\s+want\s+to\s+(?:live|be\s+alive|wake\s+up)\b/i,
+  /\bsuicid(?:e|al)\b/i,
+  /\bhurt(?:ing)?\s+myself\b/i,
+  /\bself[\s-]?harm\b/i,
+  /\b(?:bunuh\s+diri|mengakhiri\s+hidup|ingin\s+mati|mau\s+mati|pengen\s+mati|menyakiti\s+diri|tidak\s+ingin\s+hidup|gak\s+mau\s+hidup|nggak\s+mau\s+hidup)\b/i,
+];
+
+/**
+ * Conservative bilingual detector for explicit self-harm or crisis phrases.
+ * Used only to gently surface human support resources alongside a response.
+ */
+export function containsCrisisCue(text: string): boolean {
+  if (!text) return false;
+  return CRISIS_CUE_PATTERNS.some((pattern) => pattern.test(text));
+}

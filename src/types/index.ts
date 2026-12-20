@@ -168,12 +168,22 @@ export const JOURNEY_REASON_CONFIG: Record<
 // AI Reflection & Journal Entry Types
 // ============================================
 
+export const MAX_REFLECTION_FOLLOW_UP_TURNS = 3;
+
+export interface ReflectionFollowUpTurn {
+  role: "user" | "assistant";
+  text: string;
+  createdAt: string;
+  suggestSupport?: boolean;
+}
+
 export interface AiReflection {
   id: number;
   entryId: number;
   userId: number;
   reflectionText: string;
   reflectionType: string;
+  followUpTurns?: ReflectionFollowUpTurn[] | null;
   isRead: boolean;
   createdAt: string | Date;
 }

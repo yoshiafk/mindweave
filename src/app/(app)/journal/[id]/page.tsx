@@ -335,7 +335,10 @@ export default function SingleEntryPage({ params }: SingleEntryPageProps) {
             description="Receive a quiet, supportive reflection after each entry with Premium."
           >
             {latestReflection ? (
-              <AiReflectionCard reflection={latestReflection} />
+              <AiReflectionCard
+                reflection={latestReflection}
+                onTurnsUpdated={() => refetch()}
+              />
             ) : canReflect ? (
               <div className="bg-muted/40 border border-dashed border-border p-5 rounded-2xl flex flex-col gap-1.5 items-center text-center py-6">
                 <Feather aria-hidden="true" className="w-4 h-4 text-muted-foreground" />

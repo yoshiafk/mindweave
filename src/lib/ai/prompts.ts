@@ -2,7 +2,7 @@ import { format } from "date-fns";
 import { id as idLocale } from "date-fns/locale";
 import { stripHtmlToText } from "@/lib/sanitize";
 import { buildLanguageInstruction, type ResolvedAiLanguage } from "@/lib/ai/language";
-import type { NarrativeStyle } from "@/types";
+import type { NarrativeStyle, ReflectionFollowUpTurn } from "@/types";
 
 export const MINDWEAVE_SYSTEM_PROMPT = `You are MindWeave, a compassionate, empathetic narrative writer helping someone on their healing journey.
 
@@ -220,6 +220,68 @@ Produce:
 - Coping strategies that helped (0 to 4 observations)
 - Growth areas / strengths noticed (2 to 4 observations)
 - Suggested writing prompts for next month (3 prompts).
+
+${buildLanguageInstruction(language)}`;
+}
+
+export function buildFollowUpReflectionPrompt(params: {
+  entryText: string;
+  initialReflection: string;
+  history: ReflectionFollowUpTurn[];
+  userMessage: string;
+  turnNumber: number;
+  maxTurns: number;
+  moodBefore?: string | null;
+  moodAfter?: string | null;
+  emotionNuances?: string[];
+  contextFactors?: string[];
+  language?: ResolvedAiLanguage;
+}): string {
+  const language = params.language ?? "en";
+  const plainEntry = stripHtmlToText(params.entryText).slice(0, 1200);
+  const nuancesLine = params.emotionNuances?.length
+    ? `\nNuanced feelings: ${params.emotionNuances.join(", ")}`
+    : "";
+  const factorsLine = params.contextFactors?.length
+    ? `\nDaily context: ${params.contextFactors.join(", ")}`
+    : "";
+
+  const historyBlock =
+    params.history.length > 0
+      ? `\n\nConversation so far:\n${params.history
+          .map((turn) =>
+            `${turn.role === "user" ? "Writer" : "MindWeave"}: ${turn.text}`
+          )
+          .join("\n")}`
+      : "";
+
+  const isFinalTurn = params.turnNumber >= params.maxTurns;
+  const closingGuidance = isFinalTurn
+    ? "This is the final turn (turn " +
+      params.turnNumber +
+      " of " +
+      params.maxTurns +
+      "). Close gently with a grounded, comforting summary honoring the writer's honesty and stillness. Do NOT ask another question."
+    : "This is turn " +
+      params.turnNumber +
+      " of " +
+      params.maxTurns +
+      ". End with at most ONE gentle, open-ended Socratic question the writer can sit with.";
+
+  return `Continue this quiet, empathetic reflection dialogue (65 to 120 words).
+Validate what the writer just shared without diagnosing, fixing, or giving prescriptive advice. Never use toxic positivity or em dashes.
+${closingGuidance}
+
+Mood before: ${params.moodBefore || "Not recorded"} | Mood after: ${params.moodAfter || "Not recorded"}${nuancesLine}${factorsLine}
+
+Original journal entry excerpt:
+"${plainEntry}"
+
+Initial MindWeave reflection:
+"${params.initialReflection}"${historyBlock}
+
+Writer's new reflection:
+"${params.userMessage}"
 
 ${buildLanguageInstruction(language)}`;
 }

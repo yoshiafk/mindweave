@@ -93,6 +93,25 @@ export async function checkVoiceRateLimit(
 }
 
 /**
+ * Reflection follow-up rate limiter: 30 turns per hour per user.
+ * Returns null if Redis is not configured.
+ */
+export async function checkFollowUpRateLimit(
+  identifier: string
+): Promise<{ success: boolean; remaining: number } | null> {
+  if (!redis) return null;
+
+  const limiter = new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(30, "1 h"),
+    prefix: "rl:followup",
+  });
+
+  const result = await limiter.limit(identifier);
+  return { success: result.success, remaining: result.remaining };
+}
+
+/**
  * AI rate limiter: 4 AI calls per week per user (from PRD).
  * Returns null if Redis is not configured.
  */

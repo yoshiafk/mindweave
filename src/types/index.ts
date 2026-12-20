@@ -208,6 +208,22 @@ export type Weekday =
   | "friday"
   | "saturday";
 
+export const PIN_LOCK_TIMEOUTS = [0, 1, 5, 15] as const;
+export type PinLockTimeout = (typeof PIN_LOCK_TIMEOUTS)[number];
+
+export interface SafetyPlanContact {
+  name: string;
+  relation: string;
+  phone: string;
+}
+
+export interface SafetyPlanData {
+  warningSigns: string[];
+  calmingActions: string[];
+  trustedContacts: SafetyPlanContact[];
+  reasonsToStayGrounded: string[];
+}
+
 export interface UserPreferencesData {
   id?: number;
   userId?: number;
@@ -223,6 +239,9 @@ export interface UserPreferencesData {
   weeklyStoryDay: Weekday;
   narrativeStylePreference: NarrativeStyle;
   preferredLanguage?: JournalLanguage;
+  hasPinLock?: boolean;
+  pinLockTimeoutMinutes?: number;
+  safetyPlan?: SafetyPlanData | null;
 }
 
 export interface EmotionalJourneyPoint {

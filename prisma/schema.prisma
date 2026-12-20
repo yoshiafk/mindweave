@@ -262,6 +262,9 @@ model UserPreference {
   weeklyStoryDay            String   @default("sunday") @map("weekly_story_day")
   narrativeStylePreference  String   @default("third_person") @map("narrative_style_preference")
   preferredLanguage         String   @default("auto") @map("preferred_language")
+  pinHash                   String?  @map("pin_hash")
+  pinLockTimeoutMinutes     Int      @default(5) @map("pin_lock_timeout_minutes")
+  safetyPlan                Json?    @map("safety_plan")
   createdAt                 DateTime @default(now()) @map("created_at")
   updatedAt                 DateTime @updatedAt @map("updated_at")
 

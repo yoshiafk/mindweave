@@ -5,16 +5,21 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { format } from "date-fns";
-import { Loader2, LogOut, Shield } from "lucide-react";
+import { EyeOff, Loader2, Lock, LogOut, Shield, Wind } from "lucide-react";
 import { bottomNavItems } from "@/config/nav";
 import { MindWeaveLogo } from "@/components/brand/mindweave-logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import {
+  clearPinUnlockSession,
+  usePrivacyLock,
+} from "@/components/layout/privacy-lock-provider";
 import { cn } from "@/lib/utils";
 
 export function DesktopSidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session } = useSession();
+  const { hasPinLock, lockNow, toggleScreenHide, openCalmReset } = usePrivacyLock();
   const [signingOut, setSigningOut] = useState(false);
   const today = format(new Date(), "EEEE, MMM d");
 
@@ -27,6 +32,7 @@ export function DesktopSidebar() {
   const handleSignOut = async () => {
     setSigningOut(true);
     try {
+      clearPinUnlockSession();
       await signOut({ redirect: false });
       router.push("/login");
     } finally {
@@ -94,6 +100,35 @@ export function DesktopSidebar() {
       </div>
 
       <div className="flex flex-col gap-2.5 pt-4 border-t border-border/70">
+        <div className="flex flex-col gap-1 pb-2 border-b border-border/60">
+          <button
+            type="button"
+            onClick={() => openCalmReset("breathe")}
+            className="min-h-10 px-3 rounded-xl flex items-center gap-2.5 text-xs font-medium text-muted-foreground hover:text-brand hover:bg-brand-soft/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <Wind aria-hidden="true" className="w-4 h-4 shrink-0" />
+            <span>Calm Reset</span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleScreenHide}
+            className="min-h-10 px-3 rounded-xl flex items-center gap-2.5 text-xs font-medium text-muted-foreground hover:text-brand hover:bg-brand-soft/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <EyeOff aria-hidden="true" className="w-4 h-4 shrink-0" />
+            <span>Hide Screen</span>
+          </button>
+          {hasPinLock && (
+            <button
+              type="button"
+              onClick={lockNow}
+              className="min-h-10 px-3 rounded-xl flex items-center gap-2.5 text-xs font-medium text-muted-foreground hover:text-brand hover:bg-brand-soft/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <Lock aria-hidden="true" className="w-4 h-4 shrink-0" />
+              <span>Lock Journal</span>
+            </button>
+          )}
+        </div>
+
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div

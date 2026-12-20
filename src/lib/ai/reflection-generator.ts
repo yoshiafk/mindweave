@@ -7,6 +7,8 @@ export async function generateReflection(params: {
   moodBefore?: string | null;
   moodAfter?: string | null;
   tags?: string[];
+  emotionNuances?: string[];
+  contextFactors?: string[];
   recentEntries?: string[];
   preferredLanguage?: string | null;
 }): Promise<string> {

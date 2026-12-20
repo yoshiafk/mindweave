@@ -91,6 +91,8 @@ export async function POST(req: Request) {
           moodBefore: true,
           moodAfter: true,
           tags: true,
+          emotionNuances: true,
+          contextFactors: true,
         },
       }),
       prisma.userPreference.findUnique({

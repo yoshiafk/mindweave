@@ -7,18 +7,33 @@ import Placeholder from "@tiptap/extension-placeholder";
 import { useCreateEntry, useUpdateEntry } from "@/hooks/use-entries";
 import { WritingPrompt } from "./writing-prompt";
 import { MoodSelector } from "./mood-selector";
+import { VoiceRecorderButton } from "./voice-recorder-button";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, ArrowLeft, Maximize2, Minimize2, Loader2 } from "lucide-react";
+import { Check, ArrowLeft, Maximize2, Minimize2, Loader2, Sparkles } from "lucide-react";
 import { format } from "date-fns";
 import { type Mood, type JournalEntry } from "@/types";
+import { JOURNAL_TEMPLATES } from "@/lib/journal-templates";
 import { triggerHaptic } from "@/lib/haptics";
 import { cn } from "@/lib/utils";
+
+function escapePlainText(input: string): string {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 interface EntryEditorProps {
   entryDate: string; // YYYY-MM-DD
   moodBefore: Mood | null;
   selectedTags: string[];
+  emotionNuances?: string[];
+  contextFactors?: string[];
+  templateUsed?: string | null;
+  initialIsVoiceTranscription?: boolean;
   onSuccess: (entry: JournalEntry) => void;
   onBack: () => void;
   initialEntryId?: number | null;
@@ -30,6 +45,10 @@ export function EntryEditor({
   entryDate,
   moodBefore,
   selectedTags,
+  emotionNuances = [],
+  contextFactors = [],
+  templateUsed = null,
+  initialIsVoiceTranscription = false,
   onSuccess,
   onBack,
   initialEntryId = null,
@@ -38,6 +57,10 @@ export function EntryEditor({
 }: EntryEditorProps) {
   const [mounted, setMounted] = useState(false);
   const [entryId, setEntryId] = useState<number | null>(initialEntryId);
+  const [isVoiceTranscription, setIsVoiceTranscription] = useState(
+    initialIsVoiceTranscription
+  );
+  const [activeTemplate, setActiveTemplate] = useState<string | null>(templateUsed);
   
   // Auto-save States
   const [lastSavedContent, setLastSavedContent] = useState(initialContent);
@@ -64,6 +87,10 @@ export function EntryEditor({
   const lastSavedContentRef = useRef<string>(initialContent);
   const saveStatusRef = useRef<"draft" | "saving" | "saved" | "error">("draft");
   const selectedTagsRef = useRef<string[]>(selectedTags);
+  const emotionNuancesRef = useRef<string[]>(emotionNuances);
+  const contextFactorsRef = useRef<string[]>(contextFactors);
+  const templateUsedRef = useRef<string | null>(templateUsed);
+  const isVoiceRef = useRef<boolean>(initialIsVoiceTranscription);
   const moodBeforeRef = useRef<Mood | null>(moodBefore);
   const createMutateRef = useRef(createMutation.mutateAsync);
   const updateMutateRef = useRef(updateMutation.mutateAsync);
@@ -73,6 +100,10 @@ export function EntryEditor({
     lastSavedContentRef.current = lastSavedContent;
     saveStatusRef.current = saveStatus;
     selectedTagsRef.current = selectedTags;
+    emotionNuancesRef.current = emotionNuances;
+    contextFactorsRef.current = contextFactors;
+    templateUsedRef.current = activeTemplate;
+    isVoiceRef.current = isVoiceTranscription;
     moodBeforeRef.current = moodBefore;
     createMutateRef.current = createMutation.mutateAsync;
     updateMutateRef.current = updateMutation.mutateAsync;
@@ -153,6 +184,10 @@ export function EntryEditor({
             input: {
               entryText: currentContent,
               tags: selectedTagsRef.current,
+              emotionNuances: emotionNuancesRef.current,
+              contextFactors: contextFactorsRef.current,
+              templateUsed: templateUsedRef.current,
+              isVoiceTranscription: isVoiceRef.current,
               moodBefore: moodBeforeRef.current || undefined,
               finalize: false,
             },
@@ -166,7 +201,10 @@ export function EntryEditor({
             entryText: currentContent,
             moodBefore: moodBeforeRef.current || undefined,
             tags: selectedTagsRef.current,
-            isVoiceTranscription: false,
+            emotionNuances: emotionNuancesRef.current,
+            contextFactors: contextFactorsRef.current,
+            templateUsed: templateUsedRef.current,
+            isVoiceTranscription: isVoiceRef.current,
             finalize: false,
           });
           entryIdRef.current = res.data.id;
@@ -189,6 +227,33 @@ export function EntryEditor({
     editor.commands.insertContent(`<p class="italic text-neutral-500 dark:text-neutral-400">Prompt: ${prompt}</p><p></p>`);
     editor.commands.focus();
     setShowPrompt(false);
+  };
+
+  const handleVoiceTranscribed = (text: string) => {
+    if (!editor) return;
+    const paragraphs = text
+      .split(/\n{2,}/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .map((p) => `<p>${escapePlainText(p).replace(/\n/g, "<br />")}</p>`)
+      .join("");
+    if (!paragraphs) return;
+    editor.chain().focus().insertContent(paragraphs).run();
+    isVoiceRef.current = true;
+    setIsVoiceTranscription(true);
+    setSaveStatus("draft");
+  };
+
+  const handleInsertQuickTemplate = (id: string) => {
+    if (!editor) return;
+    const tpl = JOURNAL_TEMPLATES.find((t) => t.id === id);
+    if (!tpl || !tpl.html[language]) return;
+    triggerHaptic("selection");
+    editor.commands.setContent(tpl.html[language]);
+    editor.commands.focus();
+    templateUsedRef.current = id;
+    setActiveTemplate(id);
+    setSaveStatus("draft");
   };
 
   const handleDoneClick = () => {
@@ -214,6 +279,10 @@ export function EntryEditor({
             moodAfter: moodAfter || undefined,
             moodBefore: moodBefore || undefined,
             tags: selectedTags,
+            emotionNuances,
+            contextFactors,
+            templateUsed: activeTemplate,
+            isVoiceTranscription,
             finalize: true,
           },
         });
@@ -224,7 +293,10 @@ export function EntryEditor({
           moodBefore: moodBefore || undefined,
           moodAfter: moodAfter || undefined,
           tags: selectedTags,
-          isVoiceTranscription: false,
+          emotionNuances,
+          contextFactors,
+          templateUsed: activeTemplate,
+          isVoiceTranscription,
           finalize: true,
         });
         finalEntry = res.data;
@@ -288,7 +360,12 @@ export function EntryEditor({
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1">
+          <VoiceRecorderButton
+            language={language}
+            disabled={isSubmitting}
+            onTranscribed={handleVoiceTranscribed}
+          />
           <button
             type="button"
             onClick={() => {
@@ -312,13 +389,32 @@ export function EntryEditor({
           <Button
             onClick={handleDoneClick}
             disabled={isTextEmpty}
-            className="bg-primary hover:bg-brand-hover dark:bg-brand dark:hover:bg-brand-hover text-white dark:text-neutral-900 rounded-full font-sans text-xs px-4 h-8 gap-1 shadow-sm transition-all duration-300"
+            className="bg-primary hover:bg-brand-hover dark:bg-brand dark:hover:bg-brand-hover text-primary-foreground rounded-full font-sans text-xs px-4 h-8 gap-1 shadow-sm transition-all duration-300"
           >
             <Check className="w-3.5 h-3.5" />
             {language === "id" ? "Selesai" : "Done"}
           </Button>
         </div>
       </div>
+
+      {isTextEmpty && !activeTemplate && (
+        <div className="flex flex-wrap items-center gap-1.5 mb-2">
+          <span className="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground mr-1">
+            <Sparkles aria-hidden="true" className="w-3 h-3 text-brand" />
+            {language === "id" ? "Panduan:" : "Guide:"}
+          </span>
+          {JOURNAL_TEMPLATES.filter((t) => t.id !== "freeform").map((tpl) => (
+            <button
+              key={tpl.id}
+              type="button"
+              onClick={() => handleInsertQuickTemplate(tpl.id)}
+              className="min-h-7 px-2.5 rounded-full border border-border bg-card text-[10px] font-medium text-muted-foreground hover:text-brand hover:border-brand/40 transition-colors"
+            >
+              {tpl.name[language]}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div className="flex-1 flex flex-col relative py-2 rounded-xl focus-within:ring-2 focus-within:ring-ring/50 px-1">
         <EditorContent editor={editor} className="flex-1" />

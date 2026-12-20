@@ -74,6 +74,25 @@ export async function checkPinRateLimit(
 }
 
 /**
+ * Voice transcription rate limiter: 15 transcriptions per hour per user.
+ * Returns null if Redis is not configured.
+ */
+export async function checkVoiceRateLimit(
+  identifier: string
+): Promise<{ success: boolean; remaining: number } | null> {
+  if (!redis) return null;
+
+  const limiter = new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(15, "1 h"),
+    prefix: "rl:voice",
+  });
+
+  const result = await limiter.limit(identifier);
+  return { success: result.success, remaining: result.remaining };
+}
+
+/**
  * AI rate limiter: 4 AI calls per week per user (from PRD).
  * Returns null if Redis is not configured.
  */
